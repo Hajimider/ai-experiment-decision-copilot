@@ -2,7 +2,7 @@
 
 # AI A/B 实验诊断与上线决策平台
 
-确定性统计诊断引擎、实验前功效规划、JSON-Pointer 证据核验与双模交互门户
+A/B 实验统计诊断、功效规划、JSON-Pointer 证据核验与双模交互门户
 
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](pyproject.toml)
 [![FastAPI](https://img.shields.io/badge/API-FastAPI-009688?logo=fastapi&logoColor=white)](src/experiment_copilot/api/routes.py)
@@ -19,13 +19,13 @@
 
 ---
 
-线上 A/B 实验在评估是否上线时，常见风险集中在三处：分流比例失衡（SRM）污染实验样本、运行期反复查看 p 值抬高假阳性，以及直接由大语言模型生成结论导致数值幻觉或越过质量门禁。
+本仓库基于 ASOS Digital Experiments 数据集（78 组线上实验、24,153 行累计检查点），实现了一套可复核的 A/B 实验诊断与上线决策工具。上线评审中，分流比例失衡（SRM）和运行期反复查看 p 值经常使常规结论失真；如果直接交给大语言模型生成建议，还容易出现数字改写或跳过门禁的问题。
 
-本项目将统计计算与自然语言表达解耦。底层由 PostgreSQL 18 视图（严格 `LAG` 防未来数据泄露）与确定性 Python 统计引擎承担 SRM 审计、固定周期 Welch 检验、mSPRT 序贯检验、多重假设校正和样本量规划；中间层以 FastAPI 暴露强校验 REST 接口，并对决策卡内每个数值字段执行 JSON-Pointer 证据校验；展示层通过纯标准库将 [`outputs/portal_snapshot.json`](outputs/portal_snapshot.json) 编译为单文件 Apache ECharts 双模交互门户 [`portal/index.html`](portal/index.html)，同时支持离线快照浏览与同源 FastAPI 在线实时计算。
+为避免统计结果与自然语言表述混在一起，所有数值计算都落在确定性代码里。PostgreSQL 18 视图（仅使用 `LAG` 回溯先前检查点，不引入未来数据）与 Python 统计模块负责 SRM 审计、固定周期 Welch 检验、mSPRT 序贯检验、多重假设校正及样本量规划。FastAPI 对外提供强校验 REST 接口，决策卡中的每一项数值都要经过 JSON-Pointer 证据校验。[`outputs/portal_snapshot.json`](outputs/portal_snapshot.json) 经标准库脚本编译为单文件 Apache ECharts 门户 [`portal/index.html`](portal/index.html)，同时支持离线快照浏览与同源后端实时计算。
 
 ![AI A/B 实验诊断与上线决策平台门户总览：198 项冻结计划动作分布、99 去重实验臂 SRM 流量占比审计与决策明细](docs/portal_overview.png)
 
-门户采用 Swiss Scientific Studio 明快实验室风格（顶部磨砂导航栏、珠光白画布 `#F8FAFC` 与高饱和企业色板），启动时自动探测同源 `GET /healthz`（超时 1,500 ms）：后端在线时切换为实时计算模式，未检测到后端时退回离线内联快照，全部 4 个视图在两种模式下均可独立交互。
+门户以 `#F8FAFC` 浅色画布搭配顶部固定导航栏呈现（Swiss Scientific Studio 视觉方案），加载时探测同源 `GET /healthz`（超时 1,500 ms）。后端在线时切换至实时计算模式，未检测到服务时回退到内联快照；4 个视图在两种模式下都可以独立操作。
 
 ## 结果速览
 
@@ -39,14 +39,14 @@
 | 最终动作分布（198 计划） | GO 9 / NO_GO 165 / BLOCK 24 | `fixed_welch`：GO 4 / NO_GO 83 / BLOCK 12；`msprt`：GO 5 / NO_GO 82 / BLOCK 12 |
 | 裁决原因码分布（198 计划） | 4 类原因码 | `INSUFFICIENT_EVIDENCE` 151 / `SRM_FAIL` 24 / `HARM` 14 / `PRIMARY_PASS` 9 |
 | 96 题离线回归（`offline_96_v1`） | 决策准确率 100.0%（96/96） | 门禁召回 100.0%（30/30）、误阻断 0.0%（0/66）、数值零幻觉 100.0%（92/92） |
-| 门户产物与自动化检查 | 单文件 727.1 KB | `ruff check .` 通过，`pytest -q` 18 passed |
+| 门户产物与自动化检查 | 单文件 726.9 KB | `ruff check .` 通过，`pytest -q` 18 passed |
 
 > [!NOTE]
-> 上述 96 题评测状态为 `offline_regression_only`（`baseline_source = not_run`），用于验证确定性离线路由器与证据核验链路的回归稳定性，不代表在线大语言模型基线对照结果。全部 198 项 ASOS 历史回放计划因无法核实原始停止规则，统一强制标记 `review_only = true`，仅供人工复核。
+> 96 题评测状态为 `offline_regression_only`（`baseline_source = not_run`），仅检验确定性离线路由器与证据核验链路的回归稳定性，不含在线大语言模型基线对照结果。全部 198 项 ASOS 历史回放计划因原始停止规则无法核实，均标记为 `review_only = true`，仅供人工复核。
 
 ## 快速运行
 
-仓库已内置 [`outputs/portal_snapshot.json`](outputs/portal_snapshot.json) 与编译完成的 [`portal/index.html`](portal/index.html)，无需启动数据库即可直接打开浏览器预览，或使用以下命令重新编译：
+仓库内已提交 [`outputs/portal_snapshot.json`](outputs/portal_snapshot.json) 与编译后的 [`portal/index.html`](portal/index.html)，不启动数据库也能用浏览器直接打开。如需重新生成门户，执行：
 
 ```bash
 # 重新编译单文件 Apache ECharts 双模交互门户（纯标准库，无前端构建依赖）
@@ -62,7 +62,7 @@ python scripts/build_portal.py
 # 安装项目与开发依赖
 python -m pip install -e ".[dev]"
 
-# 启动 FastAPI 服务并自动挂载 portal/index.html（活体模式：http://127.0.0.1:8000）
+# 启动 FastAPI 服务并自动挂载 portal/index.html（在线模式：http://127.0.0.1:8000）
 python -m experiment_copilot.cli serve --host 127.0.0.1 --port 8000
 
 # 如需接入 PostgreSQL 18，请通过环境变量提供连接串（示例占位符）
@@ -91,25 +91,25 @@ CI 流水线见 [`.github/workflows/ci.yml`](.github/workflows/ci.yml)，在 `po
 
 门户 [`portal/index.html`](portal/index.html) 由 [`scripts/build_portal.py`](scripts/build_portal.py) 编译生成，包含 4 个视图：
 
-- **总览与 SRM 审计**（见开篇图）：5 张核心 KPI 卡片、198 项计划动作对照与原因码切换柱图、99 个去重实验臂 SRM 散点图（支持 0%–100% 全量与 48%–52% 聚焦切换，仅标注偏离最大的 3 个离群点），以及可筛选、排序和分页的决策明细表。
+- **总览与 SRM 审计**（见开篇图）：顶部为 5 张 KPI 卡片，中部并排放置 198 项计划的动作/原因码柱图与 99 个去重实验臂 SRM 散点图（支持 0%–100% 全量与 48%–52% 聚焦切换，仅标注偏离最大的 3 个离群点），底部是可筛选、排序和分页的决策明细表。
 
 <table>
   <tr>
     <td width="100%" valign="top">
       <img src="docs/portal_sequential.png" alt="序贯轨迹回放与评审证据链核验：12 条精选实验轨迹与 JSON-Pointer 校验表" width="100%" style="height: auto;" />
-      <p align="center"><b>序贯轨迹与证据链</b><br>内置 12 条精选回放轨迹（<code>fixed_welch</code> 6 条 + <code>msprt</code> 6 条，含 <code>retro_162a38_variant_1_msprt</code> 在 L62 锁定首次越界的案例），联动绘制累计效应量与 95% 置信带、<code>p_av</code> / Welch p / BH / Holm 对数与线性曲线，并附带逐字段 JSON-Pointer 证据校验表。</p>
+      <p align="center"><b>序贯轨迹与证据链</b><br>内置 12 条回放轨迹（<code>fixed_welch</code> 6 条 + <code>msprt</code> 6 条，含 <code>retro_162a38_variant_1_msprt</code> 在 L62 锁定首次越界的案例）。页面同步绘制累计效应量与 95% 置信带、<code>p_av</code> / Welch p / BH / Holm 曲线（可切换对数与线性坐标），下方附逐字段 JSON-Pointer 证据校验表。</p>
     </td>
   </tr>
   <tr>
     <td width="100%" valign="top">
       <img src="docs/portal_copilot.png" alt="实验前功效设计与 AI 决策参谋工作台：样本量 MDE 曲线与 7 个真实场景决策卡" width="100%" style="height: auto;" />
-      <p align="center"><b>实验设计与 AI 参谋</b><br>左侧提供二元转化率与连续均值双向样本量计算器及 <code>design_grid</code> 敏感性多曲线图（活体模式下同步调用 <code>POST /v1/design</code>）；右侧集成 7 个真实 <code>sample_decision_cards</code> 快捷场景与自由提问框，统一渲染强结构化的 <code>GoNoGoDecisionCard</code>。</p>
+      <p align="center"><b>实验设计与 AI 参谋</b><br>左侧为二元转化率与连续均值样本量计算器，配合 <code>design_grid</code> 敏感性曲线图（后端在线时同步调用 <code>POST /v1/design</code>）。右侧内置 7 个来自 <code>sample_decision_cards</code> 的场景卡片与自由提问框，输出格式统一的 <code>GoNoGoDecisionCard</code>。</p>
     </td>
   </tr>
   <tr>
     <td width="100%" valign="top">
       <img src="docs/portal_eval.png" alt="96 题统计驱动 AI Eval 评测报告：6 大评测类别与 Manifest 契约审计" width="100%" style="height: auto;" />
-      <p align="center"><b>96 题 AI Eval 评测</b><br>醒目标注 <code>offline_regression_only</code> 边界，展示 5 项核心评测指标、6 大类别题量与离线通过率横向柱图，以及包含 <code>cases_sha256</code>、<code>gold_sha256</code>、随机种子与 Bootstrap 次数的 Manifest 审计表。</p>
+      <p align="center"><b>96 题 AI Eval 评测</b><br>顶部以横幅注明 <code>offline_regression_only</code> 边界，随后列出 5 项评测指标、6 个评测类别的题量与离线通过率横向柱图，以及记录 <code>cases_sha256</code>、<code>gold_sha256</code>、随机种子和 Bootstrap 次数的 Manifest 审计表。</p>
     </td>
   </tr>
 </table>
@@ -128,12 +128,12 @@ flowchart LR
     H --> I["portal_snapshot.json"]
     I --> J["纯标准库门户编译<br/>scripts/build_portal.py"]
     J --> K["双模交互门户<br/>portal/index.html"]
-    G -. "活体模式实时联动" .-> K
+    G -. "在线模式实时联动" .-> K
 ```
 
 ### REST API 接口清单
 
-路由定义见 [`src/experiment_copilot/api/routes.py`](src/experiment_copilot/api/routes.py)，请求与响应模型均基于 Pydantic v2 严格契约（[`src/experiment_copilot/api/schemas.py`](src/experiment_copilot/api/schemas.py)，启用 `extra="forbid"` 与 `allow_inf_nan=False`）：
+路由位于 [`src/experiment_copilot/api/routes.py`](src/experiment_copilot/api/routes.py)。请求与响应模型定义在 [`src/experiment_copilot/api/schemas.py`](src/experiment_copilot/api/schemas.py)，基于 Pydantic v2，启用 `extra="forbid"` 与 `allow_inf_nan=False`：
 
 | 方法与路径 | 职责 | 关键输入 / 输出 |
 | :--- | :--- | :--- |
@@ -144,7 +144,7 @@ flowchart LR
 | `POST /v1/diagnose` | 执行单检查点确定性统计诊断 | `AnalysisRequest` → `Diagnosis` |
 | `POST /v1/copilot/decide` | 生成经 JSON-Pointer 核验的决策卡 | `CopilotRequest`（`analysis` 与 `design` 互斥）→ `GoNoGoDecisionCard` |
 
-错误状态映射在 [`src/experiment_copilot/api/main.py`](src/experiment_copilot/api/main.py) 中统一处理，覆盖 `404`（未找到）、`409`（快照冲突）、`422`（领域与参数校验失败）、`502`（证据核验失败）和 `503`（上游不可用）。
+异常到 HTTP 状态码的映射集中在 [`src/experiment_copilot/api/main.py`](src/experiment_copilot/api/main.py)：`404`（未找到）、`409`（快照冲突）、`422`（领域与参数校验失败）、`502`（证据核验失败）、`503`（上游不可用）。
 
 ## 统计与证据核验设计
 
@@ -155,7 +155,7 @@ flowchart LR
    - `eeefa3 / variant_3`：对照组 `708,824` vs 处理组 `1,415,810`，处理组占比 `66.64%`（`SRM_FAIL`）
    - `c3d89d / variant_2`：对照组 `5,791,379` vs 处理组 `4,965,423`，处理组占比 `46.16%`（`SRM_FAIL`）
 3. **固定周期与序贯检验并行**：每条实验臂同时冻结 `fixed_welch`（附带 Holm 与 BH 校正）和 `msprt`（输出随时有效 `p_av` 与 `first_crossing` 锁定）。例如 `retro_162a38_variant_1_msprt` 在 `L62` 触发首次越界锁定，但由于锁定检查点效应量（`0.001404`）低于业务门槛 `delta_min = 0.002`，仍被标记 `BELOW_BUSINESS_MDE` 并裁决为 `NO_GO`。
-4. **JSON-Pointer 数值证据链**：`GoNoGoDecisionCard` 中每条 `Evidence` 记录 `call_id`、JSON-Pointer `path`（如 `/srm_p`、`/effect`、`/sequence/p_av`、`/ci/low`）、`unit`、`raw` 精确十进制字符串与 `display` 展示值，前端与后端均按路径核对数值一致性，杜绝模型改写或臆造指标。
+4. **JSON-Pointer 数值证据链**：`GoNoGoDecisionCard` 的每条 `Evidence` 记录 `call_id`、JSON-Pointer `path`（如 `/srm_p`、`/effect`、`/sequence/p_av`、`/ci/low`）、`unit`、`raw` 精确十进制字符串和 `display` 展示值。前后端均按路径核对原始数值，避免模型改写或编造指标。
 
 ## 96 题离线评测
 
@@ -169,7 +169,7 @@ flowchart LR
 | `numeric_zero_hallucination` | exploratory | 92 | 100.0% | `[100.0%, 100.0%]` | `not_run` |
 | `evidence_chain_pass_rate` | exploratory | 96 | 100.0% | `[100.0%, 100.0%]` | `not_run` |
 
-6 大评测类别分布：`peeking_sequential`（20 题）、`srm_trap`（20 题）、`endpoint_multiplicity`（16 题）、`pre_experiment_design`（16 题）、`untestable_boundary`（16 题）、`bayesian_auxiliary`（8 题），离线确定性路由器在全部 6 类上准确率均为 `100.0%`。
+6 个评测类别分布：`peeking_sequential`（20 题）、`srm_trap`（20 题）、`endpoint_multiplicity`（16 题）、`pre_experiment_design`（16 题）、`untestable_boundary`（16 题）、`bayesian_auxiliary`（8 题），离线确定性路由器在全部 6 类上准确率均为 `100.0%`。
 
 内容摘要哈希（见 [`outputs/eval/offline_96_v1/manifest.json`](outputs/eval/offline_96_v1/manifest.json)）：
 - `cases_sha256`: `e57bce00f68c66dc965c076f42c219215c33aa1384c0168385f361fedf87570b`
@@ -196,7 +196,7 @@ ai-experiment-decision-copilot/
 ├── eval/                                # 96 题评测集、金标与 96 份夹具文件
 ├── outputs/                             # portal_snapshot.json 与 offline_96_v1 评测产物
 ├── scripts/build_portal.py              # 纯标准库单文件 Apache ECharts 门户编译器
-├── portal/index.html                    # 编译生成的双模交互门户（727.1 KB）
+├── portal/index.html                    # 编译生成的双模交互门户（726.9 KB）
 ├── docs/                                # 架构规范与 4 张门户截图
 └── tests/                               # 18 项统计、契约与评测测试
 ```
@@ -213,5 +213,5 @@ ai-experiment-decision-copilot/
 
 - 数据集：ASOS Digital Experiments Dataset（NeurIPS 2021 Datasets and Benchmarks Track，78 组线上实验 / 24,153 行累计检查点）
 - 方法文献：Johari, R., Koomen, P., Pekelis, L., & Walsh, D. (2017). *Peeking at A/B Tests: Why it matters, and what to do about it*. Proceedings of KDD 2017.
-- 核心工具栈：[FastAPI](https://fastapi.tiangolo.com/) · [Pydantic v2](https://docs.pydantic.dev/) · [PostgreSQL 18](https://www.postgresql.org/) · [SciPy](https://scipy.org/) · [Apache ECharts](https://echarts.apache.org/) · [Pytest](https://docs.pytest.org/) · [Ruff](https://docs.astral.sh/ruff/)
+- 主要依赖：[FastAPI](https://fastapi.tiangolo.com/) · [Pydantic v2](https://docs.pydantic.dev/) · [PostgreSQL 18](https://www.postgresql.org/) · [SciPy](https://scipy.org/) · [Apache ECharts](https://echarts.apache.org/) · [Pytest](https://docs.pytest.org/) · [Ruff](https://docs.astral.sh/ruff/)
 - 架构文档：[`docs/architecture_spec.md`](docs/architecture_spec.md)

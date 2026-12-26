@@ -1102,7 +1102,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         </div>
       </div>
 
-      <nav class="nav-tabs" role="tablist" aria-label="核心分析视图">
+      <nav class="nav-tabs" role="tablist" aria-label="分析视图">
         <button class="nav-tab active" role="tab" aria-selected="true" data-tab="overview">
           <span class="tab-dot"></span>总览与 SRM 审计
         </button>
@@ -1130,7 +1130,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       <div class="context-strip">
         <div>
           <h1 class="page-heading">实验诊断总览与 SRM 分流审计</h1>
-          <p class="page-subtitle">覆盖 ASOS Digital Experiments 全部历史实验，按去重实验臂审计分流比例并汇总冻结计划裁决结果</p>
+          <p class="page-subtitle">基于 ASOS Digital Experiments 历史实验，按去重实验臂核查分流比例与冻结计划裁决</p>
         </div>
         <div class="meta-chips" id="overview-meta-chips"></div>
       </div>
@@ -1173,7 +1173,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         <div class="card-header">
           <div>
             <h2 class="card-title">冻结计划决策明细</h2>
-            <p class="card-desc">支持按动作、检验方法、SRM 状态筛选与实验编号检索；具备轨迹快照的计划可直接跳转至序贯回放视图</p>
+            <p class="card-desc">可按动作、检验方法、SRM 状态和实验编号筛选；含轨迹快照的计划可跳转回放</p>
           </div>
           <span class="meta-chip" id="table-count-chip">匹配 198 / 198 条</span>
         </div>
@@ -1236,7 +1236,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       <div class="context-strip">
         <div>
           <h1 class="page-heading">序贯轨迹回放与评审证据链核验</h1>
-          <p class="page-subtitle">逐检查点采用严格无未来数据泄露（as_of_look）口径回放 12 条精选实验计划，并逐字段核验 JSON-Pointer 证据链</p>
+          <p class="page-subtitle">按 as_of_look 截断口径回放 12 条实验计划（不含未来检查点），并逐字段核对 JSON-Pointer 证据</p>
         </div>
         <div class="seg-group" id="seq-method-filter">
           <button class="seg-btn active" data-method="all">全部 12 条</button>
@@ -1283,7 +1283,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       <div class="context-strip">
         <div>
           <h1 class="page-heading">实验前功效设计与 AI 决策参谋</h1>
-          <p class="page-subtitle">双向等分流固定周期样本量规划器（与后端 FastAPI 同口径公式）及证据可核验的 GoNoGoDecisionCard 工作台</p>
+          <p class="page-subtitle">固定周期等分流样本量规划（与 FastAPI 后端同公式）及绑定证据链的 GoNoGoDecisionCard 咨询区</p>
         </div>
         <div class="meta-chips">
           <span class="meta-chip" id="design-sync-chip">本地精确正态近似计算</span>
@@ -1383,7 +1383,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
           <div class="card-header">
             <div>
               <h2 class="card-title">AI 决策参谋工作台（GoNoGoDecisionCard）</h2>
-              <p class="card-desc">选择 7 个真实场景快捷卡片，或输入自由提问；所有数值字段均须绑定 JSON-Pointer 证据链</p>
+              <p class="card-desc">可选 7 个样本场景卡片或直接提问；决策卡内数值字段须绑定 JSON-Pointer 证据</p>
             </div>
             <span class="badge badge-cyan" id="copilot-mode-badge">离线确定性路由</span>
           </div>
@@ -1411,7 +1411,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       <div class="context-strip">
         <div>
           <h1 class="page-heading">96 题统计驱动 AI Eval 评测报告</h1>
-          <p class="page-subtitle">覆盖 SRM 陷阱、偷看与序贯检验、多重终点校正、实验前规划、不可检验边界与贝叶斯辅助共 6 类回归基准</p>
+          <p class="page-subtitle">涵盖 SRM 陷阱、偷看与序贯检验、多重终点校正、实验前规划、不可检验边界与贝叶斯辅助 6 类回归题</p>
         </div>
         <div class="meta-chips" id="eval-meta-chips"></div>
       </div>
@@ -1424,7 +1424,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         <div class="card">
           <div class="card-header">
             <div>
-              <h2 class="card-title">6 大评测类别题量分布与通过率</h2>
+              <h2 class="card-title">6 个评测类别题量与离线通过率</h2>
               <p class="card-desc">离线确定性路由器在全部 96 道基准题上的分项得分</p>
             </div>
             <span class="meta-chip mono" id="eval-total-chip">合计 96 题</span>
@@ -1435,8 +1435,8 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         <div class="card">
           <div class="card-header">
             <div>
-              <h2 class="card-title">5 项核心评测指标与 95% 置信区间</h2>
-              <p class="card-desc">Bootstrap 重采样 10,000 次；注意 false_block_rate（误阻断率）以越低越好</p>
+              <h2 class="card-title">5 项评测指标与 95% 置信区间</h2>
+              <p class="card-desc">Bootstrap 重采样 10,000 次；false_block_rate（误阻断率）越低越好</p>
             </div>
             <span class="badge badge-nogo">baseline_source: not_run</span>
           </div>
@@ -1447,7 +1447,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       <div class="card">
         <div class="card-header">
           <div>
-            <h2 class="card-title">Eval Manifest 契约审计表</h2>
+            <h2 class="card-title">Eval Manifest 审计表</h2>
             <p class="card-desc">固定评测集与金标 SHA-256 摘要、随机种子及运行元数据，用于后续线上模型配对 McNemar 对比复现</p>
           </div>
         </div>
@@ -1468,7 +1468,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   </main>
 
   <footer class="footer">
-    <span id="footer-left">AI Experiment Decision Copilot · 静态内联数据快照 + 同源 FastAPI 活体双模门户</span>
+    <span id="footer-left">AI Experiment Decision Copilot · 离线快照与同源 FastAPI 双模门户</span>
     <span class="mono" id="footer-right">Apache ECharts 5.5.1 · Offline Snapshot</span>
   </footer>
 
@@ -1741,7 +1741,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
               state.apiInfo = body;
               pill.className = "mode-pill online";
               pill.title = `FastAPI 已就绪 · data_source=${body.data_source} · v${body.version}`;
-              pillText.textContent = "活体 API 在线（实时计算）";
+              pillText.textContent = "在线 API 模式（实时计算）";
               if (copilotBadge) {
                 copilotBadge.className = "badge badge-pass";
                 copilotBadge.textContent = "FastAPI /v1/copilot/decide";
@@ -1763,7 +1763,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         function setOffline() {
           state.apiOnline = false;
           pill.className = "mode-pill offline";
-          pill.title = "未检测到同源 FastAPI /healthz，已优雅降级至内联快照模式";
+          pill.title = "未检测到同源 FastAPI /healthz，已切换至内联快照模式";
           pillText.textContent = "离线快照门户（静态交互）";
           if (copilotBadge) {
             copilotBadge.className = "badge badge-cyan";
@@ -1818,7 +1818,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         const srmPassArms = srms.SRM_PASS || 0;
         const kpis = [
           {
-            label: "纳管实验数",
+            label: "实验总数",
             val: fmtInt(ds.experiments),
             accent: PALETTE.indigo,
             foot: `覆盖 4 指标 · ${fmtInt((SNAPSHOT.experiments || []).reduce((a, e) => a + (e.arms.length * e.metrics.length), 0))} 条序列`,
@@ -3192,7 +3192,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
           <div>
             <strong>评测边界说明（offline_regression_only）：</strong>
             当前结果为 <strong>${escHtml(manifest.case_count ?? 96)} 道</strong>固定基准题在确定性离线路由器（<span class="mono">${escHtml(manifest.model || "deterministic_offline_router")}</span>）上的回归验证。
-            <code>baseline_source = ${escHtml(manifest.baseline_source || "not_run")}</code>，因此对照率 <span class="mono">rate_a</span>、差值 <span class="mono">delta_pp</span> 与 <span class="mono">mcnemar_p</span> 均诚实留空（不虚构任何在线 LLM 对照成绩）。
+            <code>baseline_source = ${escHtml(manifest.baseline_source || "not_run")}</code>，因此 <span class="mono">rate_a</span>、<span class="mono">delta_pp</span> 与 <span class="mono">mcnemar_p</span> 均保持为空，未计入在线 LLM 对照结果。
           </div>
         `;
 
@@ -3219,7 +3219,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 
         const manifestRows = [
           ["run_id", manifest.run_id, "单次评测运行唯一标识"],
-          ["status", manifest.status, "诚实声明仅完成离线回归，未运行 LLM 基线"],
+          ["status", manifest.status, "标记当前仅完成离线回归，未运行 LLM 基线"],
           ["evaluation_scope", manifest.evaluation_scope, "评测口径定义"],
           ["mode", manifest.mode, "执行模式（offline / online）"],
           ["model", manifest.model, "被测路由器 / 模型标识"],
