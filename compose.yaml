@@ -1,0 +1,67 @@
+services:
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-exp_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change_me_local_password}
+      POSTGRES_DB: ${POSTGRES_DB:-experiment_copilot}
+    ports:
+      - "${PG_PORT:-5432}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-exp_user} -d ${POSTGRES_DB:-experiment_copilot}"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    volumes:
+      - pg18_data:/var/lib/postgresql/data
+
+  bootstrap:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-exp_user}:${POSTGRES_PASSWORD:-change_me_local_password}@db:5432/${POSTGRES_DB:-experiment_copilot}
+      DATA_MODE: ${DATA_MODE:-demo}
+      ASOS_PARQUET: ${ASOS_PARQUET:-}
+      PLANS_PATH: /app/config/plans.yaml
+      OUTPUT_DIR: /app/outputs
+    command: ["python", "-m", "experiment_copilot.cli", "bootstrap", "--demo", "--db"]
+    restart: "no"
+
+  api:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+      bootstrap:
+        condition: service_completed_successfully
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-exp_user}:${POSTGRES_PASSWORD:-change_me_local_password}@db:5432/${POSTGRES_DB:-experiment_copilot}
+      DATA_MODE: ${DATA_MODE:-demo}
+      ASOS_PARQUET: ${ASOS_PARQUET:-}
+      AI_API_KEY: ${AI_API_KEY:-}
+      AI_BASE_URL: ${AI_BASE_URL:-https://api.openai.com/v1}
+      AI_MODEL: ${AI_MODEL:-gpt-4o-mini}
+      PLANS_PATH: /app/config/plans.yaml
+      OUTPUT_DIR: /app/outputs
+    ports:
+      - "${API_PORT:-8000}:8000"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8000/healthz"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
+  web:
+    image: nginx:1.27-alpine
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "${WEB_PORT:-8080}:80"
+    volumes:
+      - ./portal:/usr/share/nginx/html:ro
+
+volumes:
+  pg18_data:

@@ -1,0 +1,44 @@
+{
+  "fixture_id": "fix_076",
+  "batch_id": "eval_b_fix_076",
+  "checkpoints": [
+    {
+      "experiment_id": "eval_end_go_4",
+      "arm_id": "variant_1",
+      "metric_id": "metric_1",
+      "look": 20,
+      "n_c": 10000,
+      "n_t": 10000,
+      "mean_c": 120.0,
+      "mean_t": 114.5,
+      "var_c": 400.0,
+      "var_t": 390.0
+    }
+  ],
+  "plans": [
+    {
+      "plan_id": "p_eval_end_go_4",
+      "version": 1,
+      "experiment_id": "eval_end_go_4",
+      "arm_id": "variant_1",
+      "primary_metric": "metric_1",
+      "direction": -1,
+      "delta_min": 2.0,
+      "method": "fixed_welch",
+      "final_look": 20,
+      "alpha": 0.05,
+      "alpha_srm": 0.001,
+      "family": [
+        {
+          "arm_id": "variant_1",
+          "metric_id": "metric_1"
+        }
+      ],
+      "parameters": {
+        "prior_mean": 0.0,
+        "prior_sd": 11.0
+      },
+      "scope": "prospective"
+    }
+  ]
+}

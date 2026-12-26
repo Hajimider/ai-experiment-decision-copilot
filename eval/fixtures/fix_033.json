@@ -1,0 +1,80 @@
+{
+  "fixture_id": "fix_033",
+  "batch_id": "eval_b_fix_033",
+  "checkpoints": [
+    {
+      "experiment_id": "eval_obf_cross_2",
+      "arm_id": "variant_1",
+      "metric_id": "metric_1",
+      "look": 5,
+      "n_c": 10000,
+      "n_t": 10000,
+      "mean_c": 0.2,
+      "mean_t": 0.20678822509939088,
+      "var_c": 0.16,
+      "var_t": 0.16
+    },
+    {
+      "experiment_id": "eval_obf_cross_2",
+      "arm_id": "variant_1",
+      "metric_id": "metric_1",
+      "look": 10,
+      "n_c": 20000,
+      "n_t": 20000,
+      "mean_c": 0.2,
+      "mean_t": 0.20720000000000002,
+      "var_c": 0.16,
+      "var_t": 0.16
+    },
+    {
+      "experiment_id": "eval_obf_cross_2",
+      "arm_id": "variant_1",
+      "metric_id": "metric_1",
+      "look": 15,
+      "n_c": 30000,
+      "n_t": 30000,
+      "mean_c": 0.2,
+      "mean_t": 0.20979795897113274,
+      "var_c": 0.16,
+      "var_t": 0.16
+    }
+  ],
+  "plans": [
+    {
+      "plan_id": "p_eval_obf_cross_2",
+      "version": 1,
+      "experiment_id": "eval_obf_cross_2",
+      "arm_id": "variant_1",
+      "primary_metric": "metric_1",
+      "direction": 1,
+      "delta_min": 0.002,
+      "method": "obf",
+      "final_look": 20,
+      "alpha": 0.05,
+      "alpha_srm": 0.001,
+      "family": [
+        {
+          "arm_id": "variant_1",
+          "metric_id": "metric_1"
+        }
+      ],
+      "parameters": {
+        "planned_looks": [
+          5,
+          10,
+          15,
+          20
+        ],
+        "info_fractions": [
+          0.25,
+          0.5,
+          0.75,
+          1.0
+        ],
+        "prior_mean": 0.0,
+        "prior_sd": 0.02
+      },
+      "scope": "prospective"
+    }
+  ]
+}

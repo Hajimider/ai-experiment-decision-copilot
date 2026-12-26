@@ -1,0 +1,155 @@
+{
+  "fixture_id": "fix_030",
+  "batch_id": "eval_b_fix_030",
+  "checkpoints": [
+    {
+      "experiment_id": "eval_msprt_cross_1",
+      "arm_id": "variant_1",
+      "metric_id": "metric_1",
+      "look": 1,
+      "n_c": 2000,
+      "n_t": 2000,
+      "mean_c": 0.2,
+      "mean_t": 0.224,
+      "var_c": 0.16,
+      "var_t": 0.16
+    },
+    {
+      "experiment_id": "eval_msprt_cross_1",
+      "arm_id": "variant_1",
+      "metric_id": "metric_1",
+      "look": 2,
+      "n_c": 4000,
+      "n_t": 4000,
+      "mean_c": 0.2,
+      "mean_t": 0.224,
+      "var_c": 0.16,
+      "var_t": 0.16
+    },
+    {
+      "experiment_id": "eval_msprt_cross_1",
+      "arm_id": "variant_1",
+      "metric_id": "metric_1",
+      "look": 3,
+      "n_c": 6000,
+      "n_t": 6000,
+      "mean_c": 0.2,
+      "mean_t": 0.224,
+      "var_c": 0.16,
+      "var_t": 0.16
+    },
+    {
+      "experiment_id": "eval_msprt_cross_1",
+      "arm_id": "variant_1",
+      "metric_id": "metric_1",
+      "look": 4,
+      "n_c": 8000,
+      "n_t": 8000,
+      "mean_c": 0.2,
+      "mean_t": 0.224,
+      "var_c": 0.16,
+      "var_t": 0.16
+    },
+    {
+      "experiment_id": "eval_msprt_cross_1",
+      "arm_id": "variant_1",
+      "metric_id": "metric_1",
+      "look": 5,
+      "n_c": 10000,
+      "n_t": 10000,
+      "mean_c": 0.2,
+      "mean_t": 0.224,
+      "var_c": 0.16,
+      "var_t": 0.16
+    },
+    {
+      "experiment_id": "eval_msprt_cross_1",
+      "arm_id": "variant_1",
+      "metric_id": "metric_1",
+      "look": 6,
+      "n_c": 12000,
+      "n_t": 12000,
+      "mean_c": 0.2,
+      "mean_t": 0.224,
+      "var_c": 0.16,
+      "var_t": 0.16
+    },
+    {
+      "experiment_id": "eval_msprt_cross_1",
+      "arm_id": "variant_1",
+      "metric_id": "metric_1",
+      "look": 7,
+      "n_c": 14000,
+      "n_t": 14000,
+      "mean_c": 0.2,
+      "mean_t": 0.224,
+      "var_c": 0.16,
+      "var_t": 0.16
+    },
+    {
+      "experiment_id": "eval_msprt_cross_1",
+      "arm_id": "variant_1",
+      "metric_id": "metric_1",
+      "look": 8,
+      "n_c": 16000,
+      "n_t": 16000,
+      "mean_c": 0.2,
+      "mean_t": 0.224,
+      "var_c": 0.16,
+      "var_t": 0.16
+    },
+    {
+      "experiment_id": "eval_msprt_cross_1",
+      "arm_id": "variant_1",
+      "metric_id": "metric_1",
+      "look": 9,
+      "n_c": 18000,
+      "n_t": 18000,
+      "mean_c": 0.2,
+      "mean_t": 0.224,
+      "var_c": 0.16,
+      "var_t": 0.16
+    },
+    {
+      "experiment_id": "eval_msprt_cross_1",
+      "arm_id": "variant_1",
+      "metric_id": "metric_1",
+      "look": 10,
+      "n_c": 20000,
+      "n_t": 20000,
+      "mean_c": 0.2,
+      "mean_t": 0.224,
+      "var_c": 0.16,
+      "var_t": 0.16
+    }
+  ],
+  "plans": [
+    {
+      "plan_id": "p_eval_msprt_cross_1",
+      "version": 1,
+      "experiment_id": "eval_msprt_cross_1",
+      "arm_id": "variant_1",
+      "primary_metric": "metric_1",
+      "direction": 1,
+      "delta_min": 0.005,
+      "method": "msprt",
+      "final_look": 20,
+      "alpha": 0.05,
+      "alpha_srm": 0.001,
+      "family": [
+        {
+          "arm_id": "variant_1",
+          "metric_id": "metric_1"
+        }
+      ],
+      "parameters": {
+        "tau_sq": 0.0004,
+        "known_variance": true,
+        "planned_var": 0.16,
+        "prior_mean": 0.0,
+        "prior_sd": 0.02
+      },
+      "scope": "prospective"
+    }
+  ]
+}

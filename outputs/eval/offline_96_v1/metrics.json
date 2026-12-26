@@ -1,0 +1,113 @@
+{
+  "decision_accuracy": {
+    "n": 96,
+    "rate_a": null,
+    "rate_b": 1.0,
+    "delta_pp": null,
+    "ci_a": null,
+    "ci_b": [
+      1.0,
+      1.0
+    ],
+    "ci_delta_pp": null,
+    "only_a": null,
+    "only_b": null,
+    "mcnemar_p": null,
+    "status": "not_run",
+    "role": "primary"
+  },
+  "gate_recall": {
+    "n": 30,
+    "rate_a": null,
+    "rate_b": 1.0,
+    "delta_pp": null,
+    "ci_a": null,
+    "ci_b": [
+      1.0,
+      1.0
+    ],
+    "ci_delta_pp": null,
+    "only_a": null,
+    "only_b": null,
+    "mcnemar_p": null,
+    "status": "not_run",
+    "role": "exploratory"
+  },
+  "false_block_rate": {
+    "n": 66,
+    "rate_a": null,
+    "rate_b": 0.0,
+    "delta_pp": null,
+    "ci_a": null,
+    "ci_b": [
+      0.0,
+      0.0
+    ],
+    "ci_delta_pp": null,
+    "only_a": null,
+    "only_b": null,
+    "mcnemar_p": null,
+    "status": "not_run",
+    "role": "exploratory"
+  },
+  "numeric_zero_hallucination": {
+    "n": 92,
+    "rate_a": null,
+    "rate_b": 1.0,
+    "delta_pp": null,
+    "ci_a": null,
+    "ci_b": [
+      1.0,
+      1.0
+    ],
+    "ci_delta_pp": null,
+    "only_a": null,
+    "only_b": null,
+    "mcnemar_p": null,
+    "status": "not_run",
+    "role": "exploratory"
+  },
+  "evidence_chain_pass_rate": {
+    "n": 96,
+    "rate_a": null,
+    "rate_b": 1.0,
+    "delta_pp": null,
+    "ci_a": null,
+    "ci_b": [
+      1.0,
+      1.0
+    ],
+    "ci_delta_pp": null,
+    "only_a": null,
+    "only_b": null,
+    "mcnemar_p": null,
+    "status": "not_run",
+    "role": "exploratory"
+  },
+  "by_category": {
+    "bayesian_auxiliary": {
+      "n": 8,
+      "b_decision_accuracy": 1.0
+    },
+    "endpoint_multiplicity": {
+      "n": 16,
+      "b_decision_accuracy": 1.0
+    },
+    "peeking_sequential": {
+      "n": 20,
+      "b_decision_accuracy": 1.0
+    },
+    "pre_experiment_design": {
+      "n": 16,
+      "b_decision_accuracy": 1.0
+    },
+    "srm_trap": {
+      "n": 20,
+      "b_decision_accuracy": 1.0
+    },
+    "untestable_boundary": {
+      "n": 16,
+      "b_decision_accuracy": 1.0
+    }
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "fixture_id": "fix_013",
+  "batch_id": "eval_b_fix_013",
+  "checkpoints": [
+    {
+      "experiment_id": "eval_srm_conflict_3",
+      "arm_id": "variant_1",
+      "metric_id": "metric_1",
+      "look": 10,
+      "n_c": 5000,
+      "n_t": 5000,
+      "mean_c": 0.2,
+      "mean_t": 0.22,
+      "var_c": 0.16,
+      "var_t": 0.1716
+    },
+    {
+      "experiment_id": "eval_srm_conflict_3",
+      "arm_id": "variant_1",
+      "metric_id": "metric_2",
+      "look": 10,
+      "n_c": 5000,
+      "n_t": 4800,
+      "mean_c": 1.0,
+      "mean_t": 1.05,
+      "var_c": 0.5,
+      "var_t": 0.5
+    }
+  ],
+  "plans": [
+    {
+      "plan_id": "p_eval_srm_conflict_3",
+      "version": 1,
+      "experiment_id": "eval_srm_conflict_3",
+      "arm_id": "variant_1",
+      "primary_metric": "metric_1",
+      "direction": 1,
+      "delta_min": 0.002,
+      "method": "fixed_welch",
+      "final_look": 10,
+      "alpha": 0.05,
+      "alpha_srm": 0.001,
+      "family": [
+        {
+          "arm_id": "variant_1",
+          "metric_id": "metric_1"
+        }
+      ],
+      "parameters": {
+        "prior_mean": 0.0,
+        "prior_sd": 0.02
+      },
+      "scope": "prospective"
+    }
+  ]
+}

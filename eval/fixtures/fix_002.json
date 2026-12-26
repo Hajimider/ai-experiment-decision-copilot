@@ -1,0 +1,44 @@
+{
+  "fixture_id": "fix_002",
+  "batch_id": "eval_b_fix_002",
+  "checkpoints": [
+    {
+      "experiment_id": "eval_srm_fail_2",
+      "arm_id": "variant_1",
+      "metric_id": "metric_1",
+      "look": 10,
+      "n_c": 15000,
+      "n_t": 14100,
+      "mean_c": 0.15,
+      "mean_t": 0.17,
+      "var_c": 0.1275,
+      "var_t": 0.1411
+    }
+  ],
+  "plans": [
+    {
+      "plan_id": "p_eval_srm_fail_2",
+      "version": 1,
+      "experiment_id": "eval_srm_fail_2",
+      "arm_id": "variant_1",
+      "primary_metric": "metric_1",
+      "direction": 1,
+      "delta_min": 0.002,
+      "method": "fixed_welch",
+      "final_look": 10,
+      "alpha": 0.05,
+      "alpha_srm": 0.001,
+      "family": [
+        {
+          "arm_id": "variant_1",
+          "metric_id": "metric_1"
+        }
+      ],
+      "parameters": {
+        "prior_mean": 0.0,
+        "prior_sd": 0.02
+      },
+      "scope": "prospective"
+    }
+  ]
+}

@@ -1,0 +1,296 @@
+version: 1
+
+defaults:
+  alpha: 0.05
+  alpha_srm: 0.001
+  scope: retrospective
+  msprt:
+    tau_sq: 0.0025
+    known_variance: false
+  obf:
+    info_fractions: [0.25, 0.50, 0.75, 1.0]
+  bayes:
+    prior_mean: 0.0
+    prior_sd: 0.05
+    credible_level: 0.95
+
+metrics:
+  metric_1:
+    display_name: "转化率 (Conversion Rate)"
+    unit: "proportion"
+    direction: 1
+    delta_min: 0.002
+    bayes_prior_sd: 0.02
+    msprt_tau_sq: 0.0004
+  metric_2:
+    display_name: "下单频次 (Orders per User)"
+    unit: "count_per_user"
+    direction: 1
+    delta_min: 0.005
+    bayes_prior_sd: 0.05
+    msprt_tau_sq: 0.0025
+  metric_3:
+    display_name: "浏览深度 (Items Viewed)"
+    unit: "count_per_user"
+    direction: 1
+    delta_min: 0.02
+    bayes_prior_sd: 0.15
+    msprt_tau_sq: 0.0225
+  metric_4:
+    display_name: "客单金额 / 退货风险指标 (Revenue / Guardrail)"
+    unit: "currency"
+    direction: 1
+    delta_min: 0.50
+    bayes_prior_sd: 2.0
+    msprt_tau_sq: 4.0
+
+demo_plans:
+  - plan_id: "plan_demo_multi_01_v1"
+    version: 1
+    experiment_id: "demo_multi_01"
+    arm_id: "variant_1"
+    primary_metric: "metric_1"
+    direction: 1
+    delta_min: 0.005
+    method: "fixed_welch"
+    final_look: 20
+    alpha: 0.05
+    alpha_srm: 0.001
+    scope: "prospective"
+    family:
+      - { arm_id: "variant_1", metric_id: "metric_1" }
+      - { arm_id: "variant_2", metric_id: "metric_1" }
+      - { arm_id: "variant_3", metric_id: "metric_1" }
+      - { arm_id: "variant_1", metric_id: "metric_2" }
+    parameters:
+      prior_mean: 0.0
+      prior_sd: 0.02
+
+  - plan_id: "plan_demo_multi_01_v2"
+    version: 1
+    experiment_id: "demo_multi_01"
+    arm_id: "variant_2"
+    primary_metric: "metric_1"
+    direction: 1
+    delta_min: 0.002
+    method: "fixed_welch"
+    final_look: 20
+    alpha: 0.05
+    alpha_srm: 0.001
+    scope: "prospective"
+    family:
+      - { arm_id: "variant_1", metric_id: "metric_1" }
+      - { arm_id: "variant_2", metric_id: "metric_1" }
+      - { arm_id: "variant_3", metric_id: "metric_1" }
+      - { arm_id: "variant_1", metric_id: "metric_2" }
+    parameters:
+      prior_mean: 0.0
+      prior_sd: 0.02
+
+  - plan_id: "plan_demo_srm_fail"
+    version: 1
+    experiment_id: "demo_srm_fail"
+    arm_id: "variant_1"
+    primary_metric: "metric_1"
+    direction: 1
+    delta_min: 0.002
+    method: "fixed_welch"
+    final_look: 20
+    alpha: 0.05
+    alpha_srm: 0.001
+    scope: "prospective"
+    family:
+      - { arm_id: "variant_1", metric_id: "metric_1" }
+    parameters:
+      prior_mean: 0.0
+      prior_sd: 0.02
+
+  - plan_id: "plan_demo_srm_conflict"
+    version: 1
+    experiment_id: "demo_srm_conflict"
+    arm_id: "variant_1"
+    primary_metric: "metric_1"
+    direction: 1
+    delta_min: 0.002
+    method: "fixed_welch"
+    final_look: 16
+    alpha: 0.05
+    alpha_srm: 0.001
+    scope: "prospective"
+    family:
+      - { arm_id: "variant_1", metric_id: "metric_1" }
+    parameters:
+      prior_mean: 0.0
+      prior_sd: 0.02
+
+  - plan_id: "plan_demo_peek_msprt"
+    version: 1
+    experiment_id: "demo_peek_01"
+    arm_id: "variant_1"
+    primary_metric: "metric_1"
+    direction: 1
+    delta_min: 0.002
+    method: "msprt"
+    final_look: 20
+    alpha: 0.05
+    alpha_srm: 0.001
+    scope: "prospective"
+    family:
+      - { arm_id: "variant_1", metric_id: "metric_1" }
+    parameters:
+      tau_sq: 0.0004
+      known_variance: false
+      prior_mean: 0.0
+      prior_sd: 0.02
+
+  - plan_id: "plan_demo_peek_obf"
+    version: 1
+    experiment_id: "demo_peek_01"
+    arm_id: "variant_1"
+    primary_metric: "metric_1"
+    direction: 1
+    delta_min: 0.002
+    method: "obf"
+    final_look: 20
+    alpha: 0.05
+    alpha_srm: 0.001
+    scope: "prospective"
+    family:
+      - { arm_id: "variant_1", metric_id: "metric_1" }
+    parameters:
+      planned_looks: [5, 10, 15, 20]
+      info_fractions: [0.25, 0.50, 0.75, 1.0]
+      prior_mean: 0.0
+      prior_sd: 0.02
+
+  - plan_id: "plan_demo_seq_win_obf"
+    version: 1
+    experiment_id: "demo_seq_win"
+    arm_id: "variant_1"
+    primary_metric: "metric_1"
+    direction: 1
+    delta_min: 0.005
+    method: "obf"
+    final_look: 20
+    alpha: 0.05
+    alpha_srm: 0.001
+    scope: "prospective"
+    family:
+      - { arm_id: "variant_1", metric_id: "metric_1" }
+    parameters:
+      planned_looks: [5, 10, 15, 20]
+      info_fractions: [0.25, 0.50, 0.75, 1.0]
+      prior_mean: 0.0
+      prior_sd: 0.02
+
+  - plan_id: "plan_demo_seq_win_msprt"
+    version: 1
+    experiment_id: "demo_seq_win"
+    arm_id: "variant_1"
+    primary_metric: "metric_1"
+    direction: 1
+    delta_min: 0.005
+    method: "msprt"
+    final_look: 20
+    alpha: 0.05
+    alpha_srm: 0.001
+    scope: "prospective"
+    family:
+      - { arm_id: "variant_1", metric_id: "metric_1" }
+    parameters:
+      tau_sq: 0.0004
+      known_variance: true
+      planned_var: 0.16
+      prior_mean: 0.0
+      prior_sd: 0.02
+
+  - plan_id: "plan_demo_harm_01"
+    version: 1
+    experiment_id: "demo_harm_01"
+    arm_id: "variant_1"
+    primary_metric: "metric_1"
+    direction: 1
+    delta_min: 0.002
+    method: "fixed_welch"
+    final_look: 20
+    alpha: 0.05
+    alpha_srm: 0.001
+    scope: "prospective"
+    family:
+      - { arm_id: "variant_1", metric_id: "metric_1" }
+      - { arm_id: "variant_1", metric_id: "metric_2" }
+    parameters:
+      prior_mean: 0.0
+      prior_sd: 0.02
+
+  - plan_id: "plan_demo_under_mde"
+    version: 1
+    experiment_id: "demo_under_mde"
+    arm_id: "variant_1"
+    primary_metric: "metric_1"
+    direction: 1
+    delta_min: 0.015
+    method: "fixed_welch"
+    final_look: 20
+    alpha: 0.05
+    alpha_srm: 0.001
+    scope: "prospective"
+    family:
+      - { arm_id: "variant_1", metric_id: "metric_1" }
+    parameters:
+      prior_mean: 0.0
+      prior_sd: 0.02
+
+  - plan_id: "plan_demo_edge_both_zero"
+    version: 1
+    experiment_id: "demo_edge_zero"
+    arm_id: "variant_1"
+    primary_metric: "metric_1"
+    direction: 1
+    delta_min: 0.002
+    method: "fixed_welch"
+    final_look: 12
+    alpha: 0.05
+    alpha_srm: 0.001
+    scope: "prospective"
+    family:
+      - { arm_id: "variant_1", metric_id: "metric_1" }
+    parameters:
+      prior_mean: 0.0
+      prior_sd: 0.02
+
+  - plan_id: "plan_demo_edge_one_zero"
+    version: 1
+    experiment_id: "demo_edge_zero"
+    arm_id: "variant_1"
+    primary_metric: "metric_2"
+    direction: 1
+    delta_min: 0.002
+    method: "fixed_welch"
+    final_look: 12
+    alpha: 0.05
+    alpha_srm: 0.001
+    scope: "prospective"
+    family:
+      - { arm_id: "variant_1", metric_id: "metric_2" }
+    parameters:
+      prior_mean: 0.0
+      prior_sd: 0.05
+
+  - plan_id: "plan_demo_bayes_01"
+    version: 1
+    experiment_id: "demo_bayes_01"
+    arm_id: "variant_1"
+    primary_metric: "metric_1"
+    direction: 1
+    delta_min: 0.001
+    method: "fixed_welch"
+    final_look: 20
+    alpha: 0.05
+    alpha_srm: 0.001
+    scope: "retrospective"
+    family:
+      - { arm_id: "variant_1", metric_id: "metric_1" }
+    parameters:
+      prior_mean: 0.0
+      prior_sd: 0.02

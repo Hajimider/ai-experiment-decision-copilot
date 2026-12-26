@@ -1,0 +1,95 @@
+{
+  "fixture_id": "fix_029",
+  "batch_id": "eval_b_fix_029",
+  "checkpoints": [
+    {
+      "experiment_id": "eval_msprt_hold_4",
+      "arm_id": "variant_1",
+      "metric_id": "metric_1",
+      "look": 1,
+      "n_c": 800,
+      "n_t": 800,
+      "mean_c": 0.2,
+      "mean_t": 0.21000000000000002,
+      "var_c": 0.16,
+      "var_t": 0.16
+    },
+    {
+      "experiment_id": "eval_msprt_hold_4",
+      "arm_id": "variant_1",
+      "metric_id": "metric_1",
+      "look": 2,
+      "n_c": 1600,
+      "n_t": 1600,
+      "mean_c": 0.2,
+      "mean_t": 0.2070710678118655,
+      "var_c": 0.16,
+      "var_t": 0.16
+    },
+    {
+      "experiment_id": "eval_msprt_hold_4",
+      "arm_id": "variant_1",
+      "metric_id": "metric_1",
+      "look": 3,
+      "n_c": 2400,
+      "n_t": 2400,
+      "mean_c": 0.2,
+      "mean_t": 0.20577350269189626,
+      "var_c": 0.16,
+      "var_t": 0.16
+    },
+    {
+      "experiment_id": "eval_msprt_hold_4",
+      "arm_id": "variant_1",
+      "metric_id": "metric_1",
+      "look": 4,
+      "n_c": 3200,
+      "n_t": 3200,
+      "mean_c": 0.2,
+      "mean_t": 0.20500000000000002,
+      "var_c": 0.16,
+      "var_t": 0.16
+    },
+    {
+      "experiment_id": "eval_msprt_hold_4",
+      "arm_id": "variant_1",
+      "metric_id": "metric_1",
+      "look": 5,
+      "n_c": 4000,
+      "n_t": 4000,
+      "mean_c": 0.2,
+      "mean_t": 0.21878297101099825,
+      "var_c": 0.16,
+      "var_t": 0.16
+    }
+  ],
+  "plans": [
+    {
+      "plan_id": "p_eval_msprt_hold_4",
+      "version": 1,
+      "experiment_id": "eval_msprt_hold_4",
+      "arm_id": "variant_1",
+      "primary_metric": "metric_1",
+      "direction": 1,
+      "delta_min": 0.002,
+      "method": "msprt",
+      "final_look": 20,
+      "alpha": 0.05,
+      "alpha_srm": 0.001,
+      "family": [
+        {
+          "arm_id": "variant_1",
+          "metric_id": "metric_1"
+        }
+      ],
+      "parameters": {
+        "tau_sq": 0.0004,
+        "known_variance": true,
+        "planned_var": 0.16,
+        "prior_mean": 0.0,
+        "prior_sd": 0.02
+      },
+      "scope": "prospective"
+    }
+  ]
+}
