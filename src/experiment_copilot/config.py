@@ -88,6 +88,12 @@ class AppConfig:
     @classmethod
     def from_env(cls) -> AppConfig:
         root = project_root()
+        try:
+            from dotenv import load_dotenv
+
+            load_dotenv(dotenv_path=root / ".env", override=False)
+        except ImportError:
+            pass
         data_mode = os.getenv("DATA_MODE", "demo").strip().lower() or "demo"
         db_url = os.getenv("DATABASE_URL", "").strip() or None
         parquet_raw = os.getenv("ASOS_PARQUET", "").strip()
