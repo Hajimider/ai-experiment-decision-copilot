@@ -24,9 +24,11 @@ A/B 实验统计诊断、功效规划、JSON-Pointer 证据核验与双模交互
 
 为避免统计结果与自然语言表述混在一起，所有数值计算都落在确定性代码里。PostgreSQL 18 视图（仅使用 `LAG` 回溯先前检查点，不引入未来数据）与 Python 统计模块负责 SRM 审计、固定周期 Welch 检验、mSPRT 序贯检验、多重假设校正及样本量规划。FastAPI 对外提供强校验 REST 接口，决策卡中的每一项数值都要经过 JSON-Pointer 证据校验。[`outputs/portal_snapshot.json`](outputs/portal_snapshot.json) 经标准库脚本编译为单文件 Apache ECharts 门户 [`portal/index.html`](portal/index.html)，同时支持离线快照浏览与同源后端实时计算。
 
-![AI A/B 实验诊断与上线决策平台门户总览：198 项冻结计划动作分布、99 去重实验臂 SRM 流量占比审计与决策明细](docs/portal_overview.png)
+<p align="center">
+  <img src="docs/portal_overview.png" alt="AI A/B 实验诊断与上线决策平台门户总览：78 组实验、24,153 行检查点、198 项冻结计划裁决分布与 99 去重实验臂 SRM 审计" width="100%" />
+</p>
 
-门户以 `#F8FAFC` 浅色画布搭配顶部固定导航栏呈现（Swiss Scientific Studio 视觉方案），加载时探测同源 `GET /healthz`（超时 1,500 ms）。后端在线时切换至实时计算模式，未检测到服务时回退到内联快照；4 个视图在两种模式下都可以独立操作。
+门户以 `#F8FAFC` 浅色画布搭配顶部固定导航栏呈现（Swiss Scientific Studio 视觉方案），加载时探测同源 `GET /healthz`（超时 1,500 ms），在线时切换至实时计算模式，离线时回退到内联快照。首屏汇总 78 组实验 / 24,153 行严格 `LAG` 检查点 / 99 去重实验臂（SRM `PASS 87 / FAIL 12`）与 198 项冻结计划（`GO 9 / NO_GO 165 / BLOCK 24`）；左侧对照 `fixed_welch`（4 / 83 / 12）与 `msprt`（5 / 82 / 12）裁决及 4 类原因码，右侧 SRM 散点图支持全量 `0%–100%` 与聚焦 `48%–52%` 切换，直接标注 3 个最极端离群臂 `54a85a/v0 (2.99%)`、`81761c/v2 (88.67%)` 与 `eeefa3/v3 (66.64%)`。
 
 ## 结果速览
 
@@ -100,39 +102,28 @@ CI 流水线见 [`.github/workflows/ci.yml`](.github/workflows/ci.yml)，在 `po
   <tr>
     <td width="100%" valign="top">
       <img src="docs/portal_sequential.png" alt="序贯轨迹回放与评审证据链核验：12 条精选实验轨迹与 JSON-Pointer 校验表" width="100%" style="height: auto;" />
-      <p align="center"><b>序贯轨迹与证据链</b><br>内置 12 条回放轨迹（<code>fixed_welch</code> 6 条 + <code>msprt</code> 6 条，含 <code>retro_162a38_variant_1_msprt</code> 在 L62 锁定首次越界的案例）。页面同步绘制累计效应量与 95% 置信带、<code>p_av</code> / Welch p / BH / Holm 曲线（可切换对数与线性坐标），下方附逐字段 JSON-Pointer 证据校验表。</p>
+      <p align="center"><b>序贯轨迹与证据链</b><br>内置 12 条回放轨迹（<code>fixed_welch</code> 6 条 + <code>msprt</code> 6 条）。截图聚焦 <code>retro_162a38_variant_1_msprt</code>（<code>metric_1</code>，<code>delta_min = 0.0020</code>，末期 <code>L70</code>）：虽然 <code>L62</code> 锁定首次越界且 <code>p_av = 0.008402</code>，但效应量 <code>δ_hat = 0.001404</code> 未达业务门槛（<code>SRM p = 0.686472</code>，辅助贝叶斯 <code>3.69%</code>），最终仍裁决 <code>NO_GO / INSUFFICIENT_EVIDENCE</code>；右侧支持对数/线性切换对比 <code>p_av</code> 与原始 Welch p，底部 9 行 JSON-Pointer 证据逐字段显示「数值一致 ✓」。</p>
     </td>
   </tr>
   <tr>
     <td width="100%" valign="top">
       <img src="docs/portal_copilot.png" alt="实验前功效设计与 AI 决策参谋工作台：样本量 MDE 曲线与 7 个真实场景决策卡" width="100%" style="height: auto;" />
-      <p align="center"><b>实验设计与 AI 参谋</b><br>左侧为二元转化率与连续均值样本量计算器，配合 <code>design_grid</code> 敏感性曲线图（后端在线时同步调用 <code>POST /v1/design</code>）。右侧内置 7 个来自 <code>sample_decision_cards</code> 的场景卡片与自由提问框，输出格式统一的 <code>GoNoGoDecisionCard</code>。</p>
+      <p align="center"><b>实验设计与 AI 参谋</b><br>左侧为二元转化率/连续均值样本量与 MDE 计算器（图示 <code>p0 = 10.0%</code>、<code>MDE = 1.0 pp</code>、<code>α = 0.05</code>、<code>Power = 80%</code>、日均流量 <code>10,000</code> → 每臂 <code>14,128</code>、总样本 <code>28,256</code>、预计 <code>3 天</code>）及 <code>design_grid</code> 多基线敏感性曲线（支持对数/线性 Y 轴切换，在线模式同步调用 <code>POST /v1/design</code>）。右侧提供 7 类场景快捷卡片（<code>HOLD</code> / <code>NO_GO</code> / <code>BLOCK</code> / <code>GO</code> / <code>PLAN</code> / <code>CLARIFY</code>），图示 <code>036afc · fixed_welch · L4</code>（<code>HOLD / WAIT_PLANNED_LOOK</code>，效应量 <code>-0.000792</code>、<code>Welch p = 0.392985</code>、<code>Holm p = 1.000000</code>、<code>BH p = 0.834854</code>），9 行证据链全部「数值一致 ✓」。</p>
     </td>
   </tr>
   <tr>
     <td width="100%" valign="top">
       <img src="docs/portal_eval.png" alt="96 题统计驱动 AI Eval 评测报告：6 大评测类别与 Manifest 契约审计" width="100%" style="height: auto;" />
-      <p align="center"><b>96 题 AI Eval 评测</b><br>顶部以横幅注明 <code>offline_regression_only</code> 边界，随后列出 5 项评测指标、6 个评测类别的题量与离线通过率横向柱图，以及记录 <code>cases_sha256</code>、<code>gold_sha256</code>、随机种子和 Bootstrap 次数的 Manifest 审计表。</p>
+      <p align="center"><b>96 题 AI Eval 评测</b><br>顶部警示横幅明确标注 <code>offline_regression_only</code> 边界（<code>baseline_source = not_run</code>，未混入在线 LLM 基线结果）。5 项 KPI 展示决策准确率 <code>100.0%</code>（<code>n=96</code>）、高风险门禁召回 <code>100.0%</code>（<code>n=30</code>）、误阻断率 <code>0.0%</code>（<code>n=66</code>）、数值零幻觉 <code>100.0%</code>（<code>n=92</code>）与证据链通过率 <code>100.0%</code>（<code>n=96</code>）；中部拆解 6 大评测类别（20/20/16/16/16/8 题）及 Bootstrap <code>10,000</code> 次置信区间，底部 Manifest 审计表固化 <code>seed = 2026</code> 及 <code>cases_sha256</code> / <code>gold_sha256</code> 可复制哈希。</p>
     </td>
   </tr>
 </table>
 
 ## 系统架构与 API
 
-```mermaid
-flowchart LR
-    A["ASOS Parquet / Demo Batch"] --> B["数据加载与质量门禁<br/>data/asos.py · data/demo.py"]
-    B --> C["PostgreSQL 18 / 内存仓储<br/>sql/01–03 · LAG 防泄露视图"]
-    C --> D["确定性统计引擎<br/>stats/ srm·welch·msprt·obf·design"]
-    D --> E["决策服务与门禁策略<br/>decision/policy.py · service.py"]
-    E --> F["AI 参谋与证据核验<br/>copilot/router.py"]
-    F --> G["FastAPI REST API<br/>/v1/* · /healthz"]
-    E --> H["快照导出<br/>portal/export.py"]
-    H --> I["portal_snapshot.json"]
-    I --> J["纯标准库门户编译<br/>scripts/build_portal.py"]
-    J --> K["双模交互门户<br/>portal/index.html"]
-    G -. "在线模式实时联动" .-> K
-```
+<p align="center">
+  <img src="docs/architecture_flow.png" alt="AI A/B 实验诊断与上线决策架构图：ASOS 数据批次、PG 18 LAG 防泄露视图、实验前功效设计、确定性统计引擎、198 项冻结门禁、96 题离线评测、JSON-Pointer 证据核验与双模 ECharts 门户" width="100%" />
+</p>
 
 ### REST API 接口清单
 
@@ -200,7 +191,7 @@ ai-experiment-decision-copilot/
 ├── outputs/                             # portal_snapshot.json 与 offline_96_v1 评测产物
 ├── scripts/build_portal.py              # 纯标准库单文件 Apache ECharts 门户编译器
 ├── portal/index.html                    # 编译生成的双模交互门户（726.9 KB）
-├── docs/                                # 架构规范与 4 张门户截图
+├── docs/                                # 架构图（SVG/PNG）、架构规范与 4 张门户截图
 └── tests/                               # 18 项统计、契约与评测测试
 ```
 
