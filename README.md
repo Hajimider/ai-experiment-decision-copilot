@@ -4,16 +4,17 @@
 
 A/B 实验统计诊断、功效规划、JSON-Pointer 证据核验与双模交互门户
 
+[![Live Portal](https://img.shields.io/badge/Live%20Portal-GitHub%20Pages-222222?logo=githubpages&logoColor=white)](https://hajimider.github.io/ai-experiment-decision-copilot/)
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](pyproject.toml)
 [![FastAPI](https://img.shields.io/badge/API-FastAPI-009688?logo=fastapi&logoColor=white)](src/experiment_copilot/api/routes.py)
 [![PostgreSQL 18](https://img.shields.io/badge/PostgreSQL-18-336791?logo=postgresql&logoColor=white)](sql/01_schema.sql)
-[![Apache ECharts](https://img.shields.io/badge/Portal-Apache%20ECharts%205.5-2563EB?logo=apacheecharts&logoColor=white)](portal/index.html)
+[![Apache ECharts](https://img.shields.io/badge/Portal-Apache%20ECharts%205.5-2563EB?logo=apacheecharts&logoColor=white)](https://hajimider.github.io/ai-experiment-decision-copilot/)
 [![ASOS Dataset](https://img.shields.io/badge/ASOS-78%20Experiments%20%2F%20198%20Plans-0F172A)](outputs/portal_snapshot.json)
 [![AI Eval](https://img.shields.io/badge/Eval-96%20Cases%20Offline-7C3AED)](outputs/eval/offline_96_v1/manifest.json)
 [![Pytest](https://img.shields.io/badge/Pytest-18%20passed-059669?logo=pytest&logoColor=white)](tests/)
 [![Ruff](https://img.shields.io/badge/Ruff-All%20checks%20passed-2563EB?logo=ruff&logoColor=white)](pyproject.toml)
 
-[结果速览](#结果速览) · [快速运行](#快速运行) · [交互门户视图](#交互门户视图) · [系统架构与 API](#系统架构与-api) · [统计与证据核验设计](#统计与证据核验设计) · [96 题离线评测](#96-题离线评测) · [目录结构](#目录结构) · [局限性声明](#局限性声明) · [参考与数据来源](#参考与数据来源)
+[在线静态门户](https://hajimider.github.io/ai-experiment-decision-copilot/) · [结果速览](#结果速览) · [快速运行](#快速运行) · [交互门户视图](#交互门户视图) · [系统架构与 API](#系统架构与-api) · [统计与证据核验设计](#统计与证据核验设计) · [96 题离线评测](#96-题离线评测) · [目录结构](#目录结构) · [局限性声明](#局限性声明) · [参考与数据来源](#参考与数据来源)
 
 </div>
 
@@ -45,6 +46,8 @@ A/B 实验统计诊断、功效规划、JSON-Pointer 证据核验与双模交互
 > 96 题评测状态为 `offline_regression_only`（`baseline_source = not_run`），仅检验确定性离线路由器与证据核验链路的回归稳定性，不含在线大语言模型基线对照结果。全部 198 项 ASOS 历史回放计划因原始停止规则无法核实，均标记为 `review_only = true`，仅供人工复核。
 
 ## 快速运行
+
+在线演示直达：[**https://hajimider.github.io/ai-experiment-decision-copilot/**](https://hajimider.github.io/ai-experiment-decision-copilot/)
 
 仓库内已提交 [`outputs/portal_snapshot.json`](outputs/portal_snapshot.json) 与编译后的 [`portal/index.html`](portal/index.html)，不启动数据库也能用浏览器直接打开。如需重新生成门户，执行：
 
