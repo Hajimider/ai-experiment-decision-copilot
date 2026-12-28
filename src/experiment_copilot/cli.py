@@ -120,6 +120,7 @@ def _cmd_eval(args: argparse.Namespace, cfg: AppConfig) -> int:
         baseline_file=baseline,
         run_id=args.run_id,
         config=cfg,
+        max_workers=args.workers,
     )
     print(
         json.dumps(
@@ -129,8 +130,12 @@ def _cmd_eval(args: argparse.Namespace, cfg: AppConfig) -> int:
                 "mode": summary.manifest["mode"],
                 "status": summary.manifest["status"],
                 "failure_count": summary.failure_count,
+                "decision_accuracy_a": summary.metrics["decision_accuracy"]["rate_a"],
                 "decision_accuracy_b": summary.metrics["decision_accuracy"]["rate_b"],
+                "decision_accuracy_mcnemar_p": summary.metrics["decision_accuracy"]["mcnemar_p"],
+                "gate_recall_a": summary.metrics["gate_recall"]["rate_a"],
                 "gate_recall_b": summary.metrics["gate_recall"]["rate_b"],
+                "numeric_zero_hallucination_a": summary.metrics["numeric_zero_hallucination"]["rate_a"],
                 "numeric_zero_hallucination_b": summary.metrics["numeric_zero_hallucination"]["rate_b"],
             },
             indent=2,
@@ -205,6 +210,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_eval.add_argument("--out", type=str, default=None)
     p_eval.add_argument("--baseline-file", type=str, default=None)
     p_eval.add_argument("--run-id", type=str, default=None)
+    p_eval.add_argument("--workers", type=int, default=None)
 
     p_exp = sub.add_parser("export", help="Export portal JSON snapshot")
     p_exp.add_argument("--demo", action="store_true")

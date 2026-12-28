@@ -1,19 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1440" height="960" viewBox="0 0 1440 960" role="img" aria-labelledby="title desc">
-<title id="title">AI A/B 实验诊断与上线决策架构</title>
-<desc id="desc">ASOS Parquet 与合成演示批次经 PostgreSQL 18 LAG 防泄露视图处理后，分别支持实验前功效设计与确定性统计引擎；198 项冻结计划经决策门禁输出 GO、NO_GO、BLOCK，并由 96 题离线回归验证；FastAPI 与 JSON-Pointer 证据核验器驱动双模 Apache ECharts 交互门户。</desc>
+<title id="title">AI A/B 实验历史诊断与样本量规划架构</title>
+<desc id="desc">本仓库是 A/B 实验历史诊断、样本量规划与受控 LLM 问答原型。ASOS 聚合检查点经 PostgreSQL 18 LAG 防泄露视图处理后（无用户级明细，不含 CUPED），分别支持实验前样本量规划与确定性统计引擎；198 项历史回放使用近似 mSPRT 且全部标记 review_only=true；96 题冻结离线夹具上的在线 LLM 配对 A/B 对照（deepseek-v4.1-flash-1214）验证了工具调用加字段路径核对（JSON-Pointer）的效果，并由双模 Apache ECharts 交互门户展示。</desc>
 <defs>
 <style>
   text { font-family: 'Microsoft YaHei', 'Noto Sans SC', 'PingFang SC', sans-serif; fill: #0f172a; }
   .title { font-size: 30px; font-weight: 700; letter-spacing: -0.3px; }
-  .subtitle { font-size: 15.5px; fill: #475569; }
+  .subtitle { font-size: 15px; fill: #475569; }
   .header-tag { font-size: 13px; fill: #2563eb; font-weight: 700; }
-  .tag { font-size: 12.5px; fill: #2563eb; font-weight: 700; }
-  .tag-muted { font-size: 12px; fill: #64748b; font-weight: 600; }
-  .heading { font-size: 20px; font-weight: 700; fill: #0f172a; }
-  .heading-sm { font-size: 19px; font-weight: 700; fill: #0f172a; }
-  .body { font-size: 14.5px; fill: #475569; }
-  .body-sm { font-size: 13.5px; fill: #475569; }
-  .mono { font-family: 'Cascadia Mono', 'Consolas', 'Microsoft YaHei', monospace; }
+  .tag { font-size: 12px; fill: #2563eb; font-weight: 700; }
+  .heading { font-size: 19.5px; font-weight: 700; fill: #0f172a; }
+  .heading-sm { font-size: 18px; font-weight: 700; fill: #0f172a; }
+  .body { font-size: 14px; fill: #475569; }
+  .body-sm { font-size: 13px; fill: #475569; }
   .edge-label { font-size: 12px; fill: #64748b; font-weight: 600; }
   .card { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1.5; }
   .card-accent { fill: #e8f0fe; stroke: #2563eb; stroke-width: 1.8; }
@@ -21,7 +19,7 @@
   .arrow { fill: none; stroke: #64748b; stroke-width: 2; marker-end: url(#arrow); }
   .arrow-accent { fill: none; stroke: #2563eb; stroke-width: 2; marker-end: url(#arrow-blue); }
   .arrow-dashed { fill: none; stroke: #94a3b8; stroke-width: 1.8; stroke-dasharray: 6 5; marker-end: url(#arrow-muted); }
-  .footnote { font-size: 13px; fill: #475569; }
+  .footnote { font-size: 12.2px; fill: #475569; }
 </style>
 <marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
   <path d="M0 0.8 L8.2 4.5 L0 8.2" fill="none" stroke="#64748b" stroke-width="1.5" stroke-linejoin="round"/>
@@ -40,12 +38,12 @@
 
 <!-- Header -->
 <rect x="56" y="44" width="5" height="54" rx="2.5" fill="#2563eb"/>
-<text x="78" y="72" class="title">AI A/B 实验诊断与上线决策架构</text>
-<text x="78" y="102" class="subtitle">防泄露数据层 → 确定性统计与门禁 → JSON-Pointer 证据核验 → 双模交互门户</text>
+<text x="78" y="72" class="title">AI A/B 实验历史诊断与样本量规划架构</text>
+<text x="78" y="101" class="subtitle">聚合检查点防泄露回放 → 确定性统计与门禁 → 字段路径核对（JSON-Pointer）→ 离线/本机双模门户原型</text>
 
 <!-- Right Header Tag Pill -->
-<rect x="1126" y="49" width="258" height="32" rx="16" fill="#e8f0fe" stroke="#bfdbfe" stroke-width="1"/>
-<text x="1255" y="70" text-anchor="middle" class="header-tag">ASOS 批次 · asos_bdf88b27185d</text>
+<rect x="1120" y="49" width="264" height="32" rx="16" fill="#e8f0fe" stroke="#bfdbfe" stroke-width="1"/>
+<text x="1252" y="70" text-anchor="middle" class="header-tag">ASOS 批次 · asos_bdf88b27185d</text>
 
 <!-- Subtle top divider -->
 <line x1="56" y1="118" x2="1384" y2="118" stroke="#e2e8f0" stroke-width="1"/>
@@ -54,104 +52,106 @@
 <!-- 01 -> 02 -->
 <path d="M720 218 V243" class="arrow"/>
 <!-- 02 -> Left (Pre-Experiment Design) -->
-<path d="M460 288 H246 V350" class="arrow"/>
+<path d="M460 288 H246 V353" class="arrow"/>
 <!-- 02 -> 03 (Deterministic Stats Engine) -->
-<path d="M720 330 V350" class="arrow-accent"/>
+<path d="M720 330 V353" class="arrow-accent"/>
 <!-- 03 -> 04 (Frozen Decision Gate) -->
-<path d="M720 482 V505" class="arrow-accent"/>
+<path d="M720 482 V509" class="arrow-accent"/>
 <!-- 03 -> Eval (dashed verification link) -->
-<path d="M980 419 H1194 V505" class="arrow-dashed"/>
-<!-- 04 -> Eval (solid gate regression link) -->
-<path d="M980 575 H998" class="arrow"/>
+<path d="M980 419 H1194 V509" class="arrow-dashed"/>
+<!-- 04 -> Eval (solid gate link) -->
+<path d="M980 580 H1001" class="arrow"/>
 <!-- 04 -> 05 (JSON-Pointer + FastAPI) -->
-<path d="M720 638 V661" class="arrow"/>
+<path d="M720 648 V671" class="arrow"/>
 <!-- Left (Pre-Experiment Design) -> 05 -->
-<path d="M246 482 V720 H454" class="arrow"/>
+<path d="M246 482 V725 H457" class="arrow"/>
 <!-- Right (96-Case Eval) -> 06 (Dual-Mode Portal) -->
-<path d="M1194 638 V851 H986" class="arrow"/>
+<path d="M1194 648 V852 H983" class="arrow"/>
 <!-- 05 -> 06 -->
-<path d="M720 772 V799" class="arrow-accent"/>
+<path d="M720 776 V805" class="arrow-accent"/>
 
 <!-- Clean Edge Labels -->
-<rect x="1032" y="406" width="128" height="24" rx="12" fill="#f5f7fa"/>
-<text x="1096" y="422" text-anchor="middle" class="edge-label">eval/fixtures 夹具</text>
-
-<rect x="282" y="707" width="132" height="24" rx="12" fill="#f5f7fa"/>
-<text x="348" y="723" text-anchor="middle" class="edge-label">POST /v1/design</text>
-
-<rect x="1038" y="838" width="122" height="24" rx="12" fill="#f5f7fa"/>
-<text x="1099" y="854" text-anchor="middle" class="edge-label">Eval 报告视图</text>
-
-<rect x="734" y="775" width="150" height="21" rx="4" fill="#f5f7fa"/>
-<text x="740" y="790" class="edge-label">GET /healthz 探测联动</text>
-
 <rect x="266" y="275" width="126" height="24" rx="12" fill="#f5f7fa"/>
 <text x="329" y="291" text-anchor="middle" class="edge-label">历史基线参考</text>
 
+<rect x="1032" y="406" width="134" height="24" rx="12" fill="#f5f7fa"/>
+<text x="1099" y="422" text-anchor="middle" class="edge-label">eval/fixtures 夹具</text>
+
+<rect x="282" y="712" width="132" height="24" rx="12" fill="#f5f7fa"/>
+<text x="348" y="728" text-anchor="middle" class="edge-label">POST /v1/design</text>
+
+<rect x="1038" y="839" width="126" height="24" rx="12" fill="#f5f7fa"/>
+<text x="1101" y="855" text-anchor="middle" class="edge-label">Eval 报告视图</text>
+
+<rect x="734" y="781" width="150" height="21" rx="4" fill="#f5f7fa"/>
+<text x="740" y="796" class="edge-label">GET /healthz 探测联动</text>
+
 <!-- ==================== ROW 1: 01 DATA INGESTION ==================== -->
 <rect x="460" y="134" width="520" height="84" rx="14" class="card"/>
-<text x="486" y="168" class="heading">01  ASOS Parquet / 合成演示批次</text>
-<text x="486" y="198" class="body">78 组实验 · 24,153 行累计检查点 · 99 去重实验臂（396 序列）</text>
+<text x="486" y="167" class="heading">01  ASOS 聚合检查点 / 演示批次</text>
+<text x="486" y="196" class="body-sm">78 组实验 · 24,153 行 · 99 去重臂 · 无用户级明细 / 不含 CUPED</text>
 
 <!-- ==================== ROW 2: 02 ANTI-LEAKAGE (HIGHLIGHTED) ==================== -->
 <rect x="460" y="246" width="520" height="84" rx="14" class="card-accent"/>
-<text x="486" y="280" class="heading" style="fill:#1e3a8a">02  PG 18 LAG 防泄露视图 / 内存仓储</text>
-<text x="486" y="310" class="body" style="fill:#1e40af">严格 as_of_look 截断 · 仅 LAG 回溯 · 禁止 LEAD · 冲突 = 0</text>
-<rect x="878" y="261" width="80" height="24" rx="12" fill="#2563eb"/>
-<text x="918" y="277" text-anchor="middle" style="font-size:11.5px;fill:#ffffff;font-weight:700">核心防线</text>
+<text x="486" y="279" class="heading" style="fill:#1e3a8a">02  PG 18 LAG 防泄露视图 / 内存仓储</text>
+<text x="486" y="308" class="body-sm" style="fill:#1e40af">严格 as_of_look 截断 · 仅 LAG 回溯 · 禁止 LEAD · 冲突 = 0</text>
+<rect x="870" y="260" width="88" height="24" rx="12" fill="#2563eb"/>
+<text x="914" y="276" text-anchor="middle" style="font-size:11.5px;fill:#ffffff;font-weight:700">防泄露视图</text>
 
 <!-- ==================== ROW 3: LEFT + CENTER ==================== -->
 <!-- Left: Pre-Experiment Design -->
 <rect x="56" y="356" width="380" height="126" rx="14" class="card"/>
 <text x="80" y="387" class="tag">事前规划 · 可独立调用</text>
-<text x="80" y="418" class="heading-sm">实验前功效设计</text>
+<text x="80" y="418" class="heading-sm">实验前样本量与功效规划</text>
 <text x="80" y="446" class="body-sm">二元转化率 / 连续均值 · 50/50 固定周期</text>
-<text x="80" y="470" class="body-sm">design_grid · MDE ↔ 样本量双向规划</text>
+<text x="80" y="470" class="body-sm">design_grid · MDE ↔ 样本量双向估算</text>
 
 <!-- Center: 03 Deterministic Stats Engine -->
 <rect x="460" y="356" width="520" height="126" rx="14" class="card"/>
-<text x="486" y="387" class="tag">确定性数值计算 · 零 LLM 介入</text>
+<text x="486" y="387" class="tag">确定性统计计算 · 与 LLM 解耦</text>
 <text x="486" y="418" class="heading">03  确定性统计引擎</text>
 <text x="486" y="446" class="body">SRM 卡方审计（PASS 87 / FAIL 12）· 样本回退校验</text>
-<text x="486" y="470" class="body">Welch / mSPRT 序贯近似 · BH / Holm 多重校正</text>
+<text x="486" y="470" class="body-sm">Welch / 近似 mSPRT（方差代入）· BH / Holm 校正</text>
 
 <!-- ==================== ROW 4: CENTER (04) + RIGHT (EVAL) ==================== -->
 <!-- Center: 04 Frozen Decision Gate -->
-<rect x="460" y="512" width="520" height="126" rx="14" class="card"/>
-<text x="486" y="544" class="heading">04  冻结决策门禁（198 项计划）</text>
-<text x="486" y="574" class="body">fixed_welch 99 + msprt 99 · 全部 review_only = true</text>
+<rect x="460" y="512" width="520" height="136" rx="14" class="card"/>
+<text x="486" y="544" class="heading">04  冻结历史回放门禁（198 项计划）</text>
+<text x="486" y="574" class="body-sm">fixed_welch 99 + 近似 mSPRT 99 · 全部 review_only = true</text>
 <!-- Action Pills inside Card 04 -->
-<rect x="486" y="592" width="76" height="28" rx="14" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1"/>
-<text x="524" y="611" text-anchor="middle" style="font-size:12.5px;fill:#059669;font-weight:700">GO  9</text>
+<rect x="486" y="596" width="76" height="28" rx="14" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1"/>
+<text x="524" y="615" text-anchor="middle" style="font-size:12.5px;fill:#059669;font-weight:700">GO  9</text>
 
-<rect x="572" y="592" width="104" height="28" rx="14" fill="#fffbeb" stroke="#fde68a" stroke-width="1"/>
-<text x="624" y="611" text-anchor="middle" style="font-size:12.5px;fill:#b45309;font-weight:700">NO_GO  165</text>
+<rect x="572" y="596" width="104" height="28" rx="14" fill="#fffbeb" stroke="#fde68a" stroke-width="1"/>
+<text x="624" y="615" text-anchor="middle" style="font-size:12.5px;fill:#b45309;font-weight:700">NO_GO  165</text>
 
-<rect x="686" y="592" width="96" height="28" rx="14" fill="#fef2f2" stroke="#fecaca" stroke-width="1"/>
-<text x="734" y="611" text-anchor="middle" style="font-size:12.5px;fill:#b91c1c;font-weight:700">BLOCK  24</text>
+<rect x="686" y="596" width="96" height="28" rx="14" fill="#fef2f2" stroke="#fecaca" stroke-width="1"/>
+<text x="734" y="615" text-anchor="middle" style="font-size:12.5px;fill:#b91c1c;font-weight:700">BLOCK  24</text>
 
-<text x="798" y="611" style="font-size:12px;fill:#64748b;font-weight:600">4 类原因码（151 / 24 / 14 / 9）</text>
+<text x="796" y="615" style="font-size:12px;fill:#64748b;font-weight:600">4 类原因码（151/24/14/9）</text>
 
-<!-- Right: 96-Case Offline Eval -->
-<rect x="1004" y="512" width="380" height="126" rx="14" class="card"/>
-<text x="1028" y="543" class="tag">offline_96_v1 · seed 2026</text>
-<text x="1028" y="574" class="heading-sm">96 题离线评测回归</text>
-<text x="1028" y="601" class="body-sm">准确率 96/96 · 门禁召回 30/30</text>
-<text x="1028" y="624" class="body-sm">误阻断 0/66 · 零幻觉 92/92 · <tspan style="fill:#64748b;font-size:12px">基线 not_run</tspan></text>
+<!-- Right: 96-Case Live Online LLM Paired A/B Eval -->
+<rect x="1004" y="512" width="380" height="136" rx="14" class="card"/>
+<text x="1028" y="540" class="tag">online_96_v1 · deepseek-v4.1-flash-1214</text>
+<text x="1028" y="569" class="heading-sm">在线 LLM A/B 96 题夹具评测</text>
+<text x="1028" y="595" class="body-sm">决策 <tspan style="font-weight:700;fill:#0f172a">91.67% → 98.96%</tspan> (p=0.0391)</text>
+<text x="1028" y="616" class="body-sm" style="font-size:11.6px;">金标必填数值容差通过 <tspan style="font-weight:700;fill:#0f172a">35.87% → 98.91%</tspan> (p=1.06e-16)</text>
+<text x="1028" y="636" style="font-size:12px;fill:#64748b;font-weight:600">门禁 96.7%→100% · System B 1 题真实拦截</text>
 
 <!-- ==================== ROW 5: 05 VERIFIER + FASTAPI ==================== -->
-<rect x="460" y="668" width="520" height="104" rx="14" class="card"/>
-<text x="486" y="701" class="heading">05  JSON-Pointer 证据核验 + FastAPI</text>
-<text x="486" y="730" class="body">POST /v1/copilot/decide · /v1/diagnose · /v1/design</text>
-<text x="486" y="754" class="body-sm">逐字段核对 path / raw / display · 严防数值改写或跳过门禁</text>
+<rect x="460" y="674" width="520" height="102" rx="14" class="card"/>
+<text x="486" y="706" class="heading">05  字段路径核对（JSON-Pointer）+ FastAPI</text>
+<text x="486" y="734" class="body-sm">POST /v1/copilot/decide · /v1/diagnose · /v1/design</text>
+<text x="486" y="757" class="body-sm">本机演示 API · 逐字段核对 path / raw / display，拦截漏报与改写</text>
 
 <!-- ==================== ROW 6: 06 DARK TERMINAL CARD ==================== -->
-<rect x="460" y="806" width="520" height="90" rx="14" class="card-dark"/>
-<text x="486" y="841" style="fill:#ffffff;font-size:20px;font-weight:700">06  双模 Apache ECharts 交互门户</text>
-<text x="486" y="871" style="fill:#cbd5e1;font-size:14px">portal/index.html（726.9 KB）· 离线快照与同源实时 API 自动切换</text>
-<rect x="850" y="821" width="108" height="24" rx="12" fill="#1e293b" stroke="#334155" stroke-width="1"/>
-<text x="904" y="837" text-anchor="middle" style="font-size:11.5px;fill:#93c5fd;font-weight:700">4 大交互视图</text>
+<rect x="460" y="808" width="520" height="88" rx="14" class="card-dark"/>
+<text x="486" y="842" style="fill:#ffffff;font-size:19.5px;font-weight:700">06  双模 ECharts 交互门户</text>
+<text x="486" y="871" style="fill:#cbd5e1;font-size:13.5px">portal/index.html（747.1 KB）· 离线快照与同源本机 API 自动切换</text>
+<rect x="850" y="823" width="108" height="24" rx="12" fill="#1e293b" stroke="#334155" stroke-width="1"/>
+<text x="904" y="839" text-anchor="middle" style="font-size:11.5px;fill:#93c5fd;font-weight:700">4 大交互视图</text>
 
 <!-- ==================== FOOTNOTE ==================== -->
-<text x="56" y="934" class="footnote">边界说明：96 题为确定性离线回归（baseline_source = not_run，未含 LLM 基线对照）；198 项 ASOS 历史回放因原始停止规则无法核实，均标记 review_only = true，仅供人工复核。</text>
+<text x="56" y="921" class="footnote">边界说明：定位为 A/B 实验历史诊断、样本量规划与受控 LLM 问答原型（非线上分流/自动上线系统）。ASOS 仅含聚合检查点（无用户级明细），不支持 CUPED 或 Winsorization。</text>
+<text x="56" y="941" class="footnote">回放与评测口径：198 项 ASOS 回放采用样本方差代入近似 mSPRT 且原始停止规则无法核实（全部 review_only = true）；96 题为冻结离线夹具上的在线 LLM 真实调用对照，非线上用户流量实验。</text>
 </svg>

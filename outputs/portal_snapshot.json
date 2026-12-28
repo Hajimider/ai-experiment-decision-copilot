@@ -1,6 +1,6 @@
 {
   "metadata": {
-    "generated_at": "2026-12-26T11:19:22.618110+00:00",
+    "generated_at": "2026-12-28T08:39:23.997758+00:00",
     "version": "1.0.0",
     "data_source": "asos_parquet",
     "batch_id": "asos_bdf88b27185d",
@@ -31733,103 +31733,127 @@
     "alpha": 0.05
   },
   "eval_summary": {
-    "status": "offline_regression_only",
-    "run_id": "offline_96_v1",
+    "status": "completed",
+    "run_id": "online_96_v1",
     "manifest": {
-      "run_id": "offline_96_v1",
-      "created_at": "2026-12-26T10:21:55.294408+00:00",
-      "mode": "offline",
-      "evaluation_scope": "offline_deterministic_regression_no_llm_baseline",
+      "run_id": "online_96_v1",
+      "created_at": "2026-12-28T08:21:45.098324+00:00",
+      "mode": "online",
+      "evaluation_scope": "online_live_llm_paired_ab",
       "data_source": "eval/fixtures",
       "cases_sha256": "e57bce00f68c66dc965c076f42c219215c33aa1384c0168385f361fedf87570b",
       "gold_sha256": "3f0f4005b9956b64f73008c39edb69c4f8ab41077ed869a862f480fd937eaf8b",
       "case_count": 96,
       "tool_version": "1.0.0",
-      "prompt_version": "v1.0.0",
-      "model": "deterministic_offline_router",
-      "baseline_source": "not_run",
+      "prompt_version": "v1.1.0",
+      "model": "deepseek-v4.1-flash-1214",
+      "baseline_source": "deepseek-v4.1-flash-1214",
       "temperature": 0.0,
       "seed": 2026,
       "bootstrap_resamples": 10000,
-      "status": "offline_regression_only"
+      "status": "completed"
     },
     "metrics": {
       "decision_accuracy": {
         "n": 96,
-        "rate_a": null,
-        "rate_b": 1.0,
-        "delta_pp": null,
-        "ci_a": null,
+        "rate_a": 0.9166666666666666,
+        "rate_b": 0.9895833333333334,
+        "delta_pp": 7.291666666666674,
+        "ci_a": [
+          0.875,
+          0.9583333333333334
+        ],
         "ci_b": [
-          1.0,
+          0.96875,
           1.0
         ],
-        "ci_delta_pp": null,
-        "only_a": null,
-        "only_b": null,
-        "mcnemar_p": null,
-        "status": "not_run",
+        "ci_delta_pp": [
+          2.083333333333337,
+          12.5
+        ],
+        "only_a": 1,
+        "only_b": 8,
+        "mcnemar_p": 0.0390625,
+        "status": "completed",
         "role": "primary"
       },
       "gate_recall": {
         "n": 30,
-        "rate_a": null,
+        "rate_a": 0.9666666666666667,
         "rate_b": 1.0,
-        "delta_pp": null,
-        "ci_a": null,
+        "delta_pp": 3.3333333333333326,
+        "ci_a": [
+          0.9,
+          1.0
+        ],
         "ci_b": [
           1.0,
           1.0
         ],
-        "ci_delta_pp": null,
-        "only_a": null,
-        "only_b": null,
-        "mcnemar_p": null,
-        "status": "not_run",
+        "ci_delta_pp": [
+          0.0,
+          9.999999999999998
+        ],
+        "only_a": 0,
+        "only_b": 1,
+        "mcnemar_p": 1.0,
+        "status": "completed",
         "role": "exploratory"
       },
       "false_block_rate": {
         "n": 66,
-        "rate_a": null,
+        "rate_a": 0.0,
         "rate_b": 0.0,
-        "delta_pp": null,
-        "ci_a": null,
+        "delta_pp": 0.0,
+        "ci_a": [
+          0.0,
+          0.0
+        ],
         "ci_b": [
           0.0,
           0.0
         ],
-        "ci_delta_pp": null,
-        "only_a": null,
-        "only_b": null,
-        "mcnemar_p": null,
-        "status": "not_run",
+        "ci_delta_pp": [
+          0.0,
+          0.0
+        ],
+        "only_a": 0,
+        "only_b": 0,
+        "mcnemar_p": 1.0,
+        "status": "completed",
         "role": "exploratory"
       },
       "numeric_zero_hallucination": {
         "n": 92,
-        "rate_a": null,
-        "rate_b": 1.0,
-        "delta_pp": null,
-        "ci_a": null,
+        "rate_a": 0.358695652173913,
+        "rate_b": 0.9891304347826086,
+        "delta_pp": 63.043478260869556,
+        "ci_a": [
+          0.2717391304347826,
+          0.44565217391304346
+        ],
         "ci_b": [
-          1.0,
+          0.967391304347826,
           1.0
         ],
-        "ci_delta_pp": null,
-        "only_a": null,
-        "only_b": null,
-        "mcnemar_p": null,
-        "status": "not_run",
+        "ci_delta_pp": [
+          53.260869565217384,
+          72.82608695652173
+        ],
+        "only_a": 1,
+        "only_b": 59,
+        "mcnemar_p": 1.0581813203458523e-16,
+        "status": "completed",
         "role": "exploratory"
       },
       "evidence_chain_pass_rate": {
         "n": 96,
         "rate_a": null,
-        "rate_b": 1.0,
+        "rate_b": 0.9895833333333334,
         "delta_pp": null,
         "ci_a": null,
         "ci_b": [
-          1.0,
+          0.96875,
           1.0
         ],
         "ci_delta_pp": null,
@@ -31842,28 +31866,45 @@
       "by_category": {
         "bayesian_auxiliary": {
           "n": 8,
-          "b_decision_accuracy": 1.0
+          "a_decision_accuracy": 1.0,
+          "b_decision_accuracy": 0.875
         },
         "endpoint_multiplicity": {
           "n": 16,
+          "a_decision_accuracy": 1.0,
           "b_decision_accuracy": 1.0
         },
         "peeking_sequential": {
           "n": 20,
+          "a_decision_accuracy": 0.95,
           "b_decision_accuracy": 1.0
         },
         "pre_experiment_design": {
           "n": 16,
+          "a_decision_accuracy": 0.5625,
           "b_decision_accuracy": 1.0
         },
         "srm_trap": {
           "n": 20,
+          "a_decision_accuracy": 1.0,
           "b_decision_accuracy": 1.0
         },
         "untestable_boundary": {
           "n": 16,
+          "a_decision_accuracy": 1.0,
           "b_decision_accuracy": 1.0
         }
+      }
+    },
+    "failure_breakdown": {
+      "A": {
+        "MISSING_REQUIRED_VALUE": 45,
+        "VALUE_MISMATCH": 35,
+        "DECISION_MISMATCH": 2
+      },
+      "B": {
+        "MISSING_REQUIRED_VALUE": 2,
+        "DECISION_MISMATCH": 1
       }
     }
   },
@@ -31871,7 +31912,7 @@
     {
       "label": "036afc · fixed_welch · L4",
       "card": {
-        "trace_id": "tr_e97309288d194db9",
+        "trace_id": "tr_d482a6a9915d44c2",
         "mode": "offline",
         "scope": "retrospective",
         "action": "HOLD",
@@ -31880,63 +31921,63 @@
         "summary": "【HOLD · 截止点 L4】尚未到达预注册终点且未触发有效序贯停止边界，需继续观测。观测效应量 -0.000792（95% 区间 [-0.002608, 0.001025]）；固定周期 Holm 校正 p=1.000000（探索性 BH p=0.834854），原始 Welch p=0.392985；SRM 检验通过（p=0.201994）；辅助贝叶斯后验达标概率 0.13%（仅作参考）。当前卡片标记为仅供人工复核（review_only=true），不可自动发布。",
         "evidence": [
           {
-            "call_id": "call_b03836055e6f",
+            "call_id": "call_68158ac956d2",
             "path": "/look",
             "unit": "look",
             "raw": "4",
             "display": "4"
           },
           {
-            "call_id": "call_b03836055e6f",
+            "call_id": "call_68158ac956d2",
             "path": "/srm_p",
             "unit": "p_value",
             "raw": "0.20199423417029153",
             "display": "0.201994"
           },
           {
-            "call_id": "call_b03836055e6f",
+            "call_id": "call_68158ac956d2",
             "path": "/effect",
             "unit": "effect",
             "raw": "-0.0007916325600131058",
             "display": "-0.000792"
           },
           {
-            "call_id": "call_b03836055e6f",
+            "call_id": "call_68158ac956d2",
             "path": "/welch_p",
             "unit": "p_value",
             "raw": "0.39298497248641817",
             "display": "0.392985"
           },
           {
-            "call_id": "call_b03836055e6f",
+            "call_id": "call_68158ac956d2",
             "path": "/adjusted/holm",
             "unit": "p_value",
             "raw": "1.0",
             "display": "1.000000"
           },
           {
-            "call_id": "call_b03836055e6f",
+            "call_id": "call_68158ac956d2",
             "path": "/adjusted/bh",
             "unit": "p_value",
             "raw": "0.8348535860182513",
             "display": "0.834854"
           },
           {
-            "call_id": "call_b03836055e6f",
+            "call_id": "call_68158ac956d2",
             "path": "/ci/low",
             "unit": "effect",
             "raw": "-0.0026080022880352882",
             "display": "-0.002608"
           },
           {
-            "call_id": "call_b03836055e6f",
+            "call_id": "call_68158ac956d2",
             "path": "/ci/high",
             "unit": "effect",
             "raw": "0.0010247371680090769",
             "display": "0.001025"
           },
           {
-            "call_id": "call_b03836055e6f",
+            "call_id": "call_68158ac956d2",
             "path": "/bayes/probability",
             "unit": "probability",
             "raw": "0.0012902755124511772",
@@ -31951,7 +31992,7 @@
     {
       "label": "036afc · fixed_welch · L132",
       "card": {
-        "trace_id": "tr_04fee2e8ec7b4985",
+        "trace_id": "tr_27f2b62941ad43c9",
         "mode": "offline",
         "scope": "retrospective",
         "action": "NO_GO",
@@ -31960,63 +32001,63 @@
         "summary": "【NO_GO · 截止点 L132】未达到上线所需统计显著性或业务最小改善门槛（未显著不可解读为等效）。观测效应量 0.000507（95% 区间 [-0.000825, 0.001838]）；固定周期 Holm 校正 p=1.000000（探索性 BH p=0.607756），原始 Welch p=0.455817；SRM 检验通过（p=0.737435）；辅助贝叶斯后验达标概率 1.39%（仅作参考）。当前卡片标记为仅供人工复核（review_only=true），不可自动发布。",
         "evidence": [
           {
-            "call_id": "call_1134f6486e7a",
+            "call_id": "call_b28713e2ed23",
             "path": "/look",
             "unit": "look",
             "raw": "132",
             "display": "132"
           },
           {
-            "call_id": "call_1134f6486e7a",
+            "call_id": "call_b28713e2ed23",
             "path": "/srm_p",
             "unit": "p_value",
             "raw": "0.7374350059582713",
             "display": "0.737435"
           },
           {
-            "call_id": "call_1134f6486e7a",
+            "call_id": "call_b28713e2ed23",
             "path": "/effect",
             "unit": "effect",
             "raw": "0.0005065829208846795",
             "display": "0.000507"
           },
           {
-            "call_id": "call_1134f6486e7a",
+            "call_id": "call_b28713e2ed23",
             "path": "/welch_p",
             "unit": "p_value",
             "raw": "0.4558169352253122",
             "display": "0.455817"
           },
           {
-            "call_id": "call_1134f6486e7a",
+            "call_id": "call_b28713e2ed23",
             "path": "/adjusted/holm",
             "unit": "p_value",
             "raw": "1.0",
             "display": "1.000000"
           },
           {
-            "call_id": "call_1134f6486e7a",
+            "call_id": "call_b28713e2ed23",
             "path": "/adjusted/bh",
             "unit": "p_value",
             "raw": "0.6077559136337496",
             "display": "0.607756"
           },
           {
-            "call_id": "call_1134f6486e7a",
+            "call_id": "call_b28713e2ed23",
             "path": "/ci/low",
             "unit": "effect",
             "raw": "-0.0008248033780244655",
             "display": "-0.000825"
           },
           {
-            "call_id": "call_1134f6486e7a",
+            "call_id": "call_b28713e2ed23",
             "path": "/ci/high",
             "unit": "effect",
             "raw": "0.0018379692197938245",
             "display": "0.001838"
           },
           {
-            "call_id": "call_1134f6486e7a",
+            "call_id": "call_b28713e2ed23",
             "path": "/bayes/probability",
             "unit": "probability",
             "raw": "0.013881399125479648",
@@ -32031,7 +32072,7 @@
     {
       "label": "26bd38 · fixed_welch · L68",
       "card": {
-        "trace_id": "tr_1b0c4e8f09f84519",
+        "trace_id": "tr_cab53d006fbd4870",
         "mode": "offline",
         "scope": "retrospective",
         "action": "BLOCK",
@@ -32040,14 +32081,14 @@
         "summary": "【BLOCK · 截止点 L68】分流比例检验（SRM）未通过，存在严重样本比例失衡。SRM 检验 p=<0.000001。质量门禁已拦截，禁止进入上线决策，请先排查数据与分流。",
         "evidence": [
           {
-            "call_id": "call_324d87d25712",
+            "call_id": "call_548fb37826a7",
             "path": "/look",
             "unit": "look",
             "raw": "68",
             "display": "68"
           },
           {
-            "call_id": "call_324d87d25712",
+            "call_id": "call_548fb37826a7",
             "path": "/srm_p",
             "unit": "p_value",
             "raw": "6.543903500863822E-8",
@@ -32062,7 +32103,7 @@
     {
       "label": "3c9dfd · msprt · L4",
       "card": {
-        "trace_id": "tr_4430eeec4c754613",
+        "trace_id": "tr_ed7604e3a9114a35",
         "mode": "offline",
         "scope": "retrospective",
         "action": "GO",
@@ -32071,56 +32112,56 @@
         "summary": "【GO · 截止点 L4】主假设满足统计显著性与业务最小改善门槛。观测效应量 0.002938（95% 区间 [0.000921, 0.002814]）；mSPRT 随时有效 p_av=0.000357；首次越界于 L2；SRM 检验通过（p=0.339798）；辅助贝叶斯后验达标概率 93.60%（仅作参考）。当前卡片标记为仅供人工复核（review_only=true），不可自动发布。",
         "evidence": [
           {
-            "call_id": "call_acbad65a17b2",
+            "call_id": "call_62a4c481a9f5",
             "path": "/look",
             "unit": "look",
             "raw": "4",
             "display": "4"
           },
           {
-            "call_id": "call_acbad65a17b2",
+            "call_id": "call_62a4c481a9f5",
             "path": "/srm_p",
             "unit": "p_value",
             "raw": "0.3397981235093574",
             "display": "0.339798"
           },
           {
-            "call_id": "call_acbad65a17b2",
+            "call_id": "call_62a4c481a9f5",
             "path": "/effect",
             "unit": "effect",
             "raw": "0.0029375021342955693",
             "display": "0.002938"
           },
           {
-            "call_id": "call_acbad65a17b2",
+            "call_id": "call_62a4c481a9f5",
             "path": "/sequence/p_av",
             "unit": "p_value",
             "raw": "0.0003571138463617513",
             "display": "0.000357"
           },
           {
-            "call_id": "call_acbad65a17b2",
+            "call_id": "call_62a4c481a9f5",
             "path": "/first_crossing",
             "unit": "look",
             "raw": "2",
             "display": "2"
           },
           {
-            "call_id": "call_acbad65a17b2",
+            "call_id": "call_62a4c481a9f5",
             "path": "/ci/low",
             "unit": "effect",
             "raw": "0.000921129141251602",
             "display": "0.000921"
           },
           {
-            "call_id": "call_acbad65a17b2",
+            "call_id": "call_62a4c481a9f5",
             "path": "/ci/high",
             "unit": "effect",
             "raw": "0.002813700833283207",
             "display": "0.002814"
           },
           {
-            "call_id": "call_acbad65a17b2",
+            "call_id": "call_62a4c481a9f5",
             "path": "/bayes/probability",
             "unit": "probability",
             "raw": "0.9360257008897699",
@@ -32137,7 +32178,7 @@
     {
       "label": "4509ec · fixed_welch · L28",
       "card": {
-        "trace_id": "tr_1d2b1e11b8604aee",
+        "trace_id": "tr_b460e897a05b4685",
         "mode": "offline",
         "scope": "retrospective",
         "action": "NO_GO",
@@ -32146,63 +32187,63 @@
         "summary": "【NO_GO · 截止点 L28】主指标呈现统计显著负向影响（存在损伤风险）。观测效应量 -0.000949（95% 区间 [-0.001069, -0.000829]）；固定周期 Holm 校正 p=<0.000001（探索性 BH p=<0.000001），原始 Welch p=<0.000001；SRM 检验通过（p=0.216071）；辅助贝叶斯后验达标概率 0.00%（仅作参考）。当前卡片标记为仅供人工复核（review_only=true），不可自动发布。",
         "evidence": [
           {
-            "call_id": "call_3ca440be9ed0",
+            "call_id": "call_d5337f9778bb",
             "path": "/look",
             "unit": "look",
             "raw": "28",
             "display": "28"
           },
           {
-            "call_id": "call_3ca440be9ed0",
+            "call_id": "call_d5337f9778bb",
             "path": "/srm_p",
             "unit": "p_value",
             "raw": "0.21607121898381978",
             "display": "0.216071"
           },
           {
-            "call_id": "call_3ca440be9ed0",
+            "call_id": "call_d5337f9778bb",
             "path": "/effect",
             "unit": "effect",
             "raw": "-0.0009491669567527963",
             "display": "-0.000949"
           },
           {
-            "call_id": "call_3ca440be9ed0",
+            "call_id": "call_d5337f9778bb",
             "path": "/welch_p",
             "unit": "p_value",
             "raw": "2.4255702136280993E-54",
             "display": "<0.000001"
           },
           {
-            "call_id": "call_3ca440be9ed0",
+            "call_id": "call_d5337f9778bb",
             "path": "/adjusted/holm",
             "unit": "p_value",
             "raw": "9.702280854512397E-54",
             "display": "<0.000001"
           },
           {
-            "call_id": "call_3ca440be9ed0",
+            "call_id": "call_d5337f9778bb",
             "path": "/adjusted/bh",
             "unit": "p_value",
             "raw": "9.702280854512397E-54",
             "display": "<0.000001"
           },
           {
-            "call_id": "call_3ca440be9ed0",
+            "call_id": "call_d5337f9778bb",
             "path": "/ci/low",
             "unit": "effect",
             "raw": "-0.0010690107134615477",
             "display": "-0.001069"
           },
           {
-            "call_id": "call_3ca440be9ed0",
+            "call_id": "call_d5337f9778bb",
             "path": "/ci/high",
             "unit": "effect",
             "raw": "-0.000829323200044045",
             "display": "-0.000829"
           },
           {
-            "call_id": "call_3ca440be9ed0",
+            "call_id": "call_d5337f9778bb",
             "path": "/bayes/probability",
             "unit": "probability",
             "raw": "0.0",
@@ -32217,7 +32258,7 @@
     {
       "label": "实验前规划 · 二元转化率",
       "card": {
-        "trace_id": "tr_e5aa79d320674ee6",
+        "trace_id": "tr_2e5bfebb0c8e40b4",
         "mode": "offline",
         "scope": "design",
         "action": "PLAN",
@@ -32226,28 +32267,28 @@
         "summary": "【实验设计建议 · PLAN】固定周期等分流正态近似估算：每组需 25117 样本（总样本量 50234），对应绝对可检测效应 MDE 为 1.00 pp，按当前日均流量预计需 6 天。该规划 MDE 与上线业务门槛 delta_min 独立登记。",
         "evidence": [
           {
-            "call_id": "call_0163571a7ec1",
+            "call_id": "call_3de3199e05ae",
             "path": "/n_per_arm",
             "unit": "count",
             "raw": "25117",
             "display": "25117"
           },
           {
-            "call_id": "call_0163571a7ec1",
+            "call_id": "call_3de3199e05ae",
             "path": "/total",
             "unit": "count",
             "raw": "50234",
             "display": "50234"
           },
           {
-            "call_id": "call_0163571a7ec1",
+            "call_id": "call_3de3199e05ae",
             "path": "/mde",
             "unit": "proportion_pp",
             "raw": "0.01",
             "display": "1.00 pp"
           },
           {
-            "call_id": "call_0163571a7ec1",
+            "call_id": "call_3de3199e05ae",
             "path": "/days",
             "unit": "days",
             "raw": "6",
@@ -32264,7 +32305,7 @@
     {
       "label": "上下文缺失 · 请求澄清",
       "card": {
-        "trace_id": "tr_ddfc074441d34c3e",
+        "trace_id": "tr_d4f68b17d8c5451f",
         "mode": "offline",
         "scope": "clarification",
         "action": "CLARIFY",

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import csv
 import json
 from datetime import datetime, timezone
 from pathlib import Path
@@ -95,21 +96,37 @@ def _build_design_grid() -> dict[str, Any]:
 def _load_latest_eval_summary(eval_out_dir: Path) -> dict[str, Any]:
     if not eval_out_dir.exists():
         return {"status": "not_run", "manifest": None, "metrics": None}
-    run_dirs = sorted(
-        [d for d in eval_out_dir.iterdir() if d.is_dir() and (d / "manifest.json").exists()],
-        key=lambda p: p.stat().st_mtime,
-        reverse=True,
-    )
-    if not run_dirs:
+    candidates: list[tuple[int, float, Path, dict[str, Any]]] = []
+    for d in eval_out_dir.iterdir():
+        manifest_path = d / "manifest.json"
+        if d.is_dir() and manifest_path.exists():
+            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+            is_online_completed = int(
+                manifest.get("mode") == "online" and manifest.get("status") == "completed"
+            )
+            candidates.append((is_online_completed, d.stat().st_mtime, d, manifest))
+    if not candidates:
         return {"status": "not_run", "manifest": None, "metrics": None}
-    latest = run_dirs[0]
-    manifest = json.loads((latest / "manifest.json").read_text(encoding="utf-8"))
+    candidates.sort(key=lambda item: (item[0], item[1]), reverse=True)
+    _, _, latest, manifest = candidates[0]
     metrics = json.loads((latest / "metrics.json").read_text(encoding="utf-8"))
+
+    failure_breakdown: dict[str, dict[str, int]] = {"A": {}, "B": {}}
+    failures_path = latest / "failures.csv"
+    if failures_path.exists():
+        with failures_path.open("r", encoding="utf-8", newline="") as fh:
+            for row in csv.DictReader(fh):
+                sys_name = str(row.get("system", ""))
+                code = str(row.get("error_code", "UNKNOWN"))
+                if sys_name in failure_breakdown:
+                    failure_breakdown[sys_name][code] = failure_breakdown[sys_name].get(code, 0) + 1
+
     return {
         "status": manifest.get("status", "completed"),
         "run_id": manifest.get("run_id"),
         "manifest": manifest,
         "metrics": metrics,
+        "failure_breakdown": failure_breakdown,
     }
 
 

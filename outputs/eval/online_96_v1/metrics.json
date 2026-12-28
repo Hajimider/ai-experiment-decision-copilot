@@ -1,0 +1,143 @@
+{
+  "decision_accuracy": {
+    "n": 96,
+    "rate_a": 0.9166666666666666,
+    "rate_b": 0.9895833333333334,
+    "delta_pp": 7.291666666666674,
+    "ci_a": [
+      0.875,
+      0.9583333333333334
+    ],
+    "ci_b": [
+      0.96875,
+      1.0
+    ],
+    "ci_delta_pp": [
+      2.083333333333337,
+      12.5
+    ],
+    "only_a": 1,
+    "only_b": 8,
+    "mcnemar_p": 0.0390625,
+    "status": "completed",
+    "role": "primary"
+  },
+  "gate_recall": {
+    "n": 30,
+    "rate_a": 0.9666666666666667,
+    "rate_b": 1.0,
+    "delta_pp": 3.3333333333333326,
+    "ci_a": [
+      0.9,
+      1.0
+    ],
+    "ci_b": [
+      1.0,
+      1.0
+    ],
+    "ci_delta_pp": [
+      0.0,
+      9.999999999999998
+    ],
+    "only_a": 0,
+    "only_b": 1,
+    "mcnemar_p": 1.0,
+    "status": "completed",
+    "role": "exploratory"
+  },
+  "false_block_rate": {
+    "n": 66,
+    "rate_a": 0.0,
+    "rate_b": 0.0,
+    "delta_pp": 0.0,
+    "ci_a": [
+      0.0,
+      0.0
+    ],
+    "ci_b": [
+      0.0,
+      0.0
+    ],
+    "ci_delta_pp": [
+      0.0,
+      0.0
+    ],
+    "only_a": 0,
+    "only_b": 0,
+    "mcnemar_p": 1.0,
+    "status": "completed",
+    "role": "exploratory"
+  },
+  "numeric_zero_hallucination": {
+    "n": 92,
+    "rate_a": 0.358695652173913,
+    "rate_b": 0.9891304347826086,
+    "delta_pp": 63.043478260869556,
+    "ci_a": [
+      0.2717391304347826,
+      0.44565217391304346
+    ],
+    "ci_b": [
+      0.967391304347826,
+      1.0
+    ],
+    "ci_delta_pp": [
+      53.260869565217384,
+      72.82608695652173
+    ],
+    "only_a": 1,
+    "only_b": 59,
+    "mcnemar_p": 1.0581813203458523e-16,
+    "status": "completed",
+    "role": "exploratory"
+  },
+  "evidence_chain_pass_rate": {
+    "n": 96,
+    "rate_a": null,
+    "rate_b": 0.9895833333333334,
+    "delta_pp": null,
+    "ci_a": null,
+    "ci_b": [
+      0.96875,
+      1.0
+    ],
+    "ci_delta_pp": null,
+    "only_a": null,
+    "only_b": null,
+    "mcnemar_p": null,
+    "status": "not_run",
+    "role": "exploratory"
+  },
+  "by_category": {
+    "bayesian_auxiliary": {
+      "n": 8,
+      "a_decision_accuracy": 1.0,
+      "b_decision_accuracy": 0.875
+    },
+    "endpoint_multiplicity": {
+      "n": 16,
+      "a_decision_accuracy": 1.0,
+      "b_decision_accuracy": 1.0
+    },
+    "peeking_sequential": {
+      "n": 20,
+      "a_decision_accuracy": 0.95,
+      "b_decision_accuracy": 1.0
+    },
+    "pre_experiment_design": {
+      "n": 16,
+      "a_decision_accuracy": 0.5625,
+      "b_decision_accuracy": 1.0
+    },
+    "srm_trap": {
+      "n": 20,
+      "a_decision_accuracy": 1.0,
+      "b_decision_accuracy": 1.0
+    },
+    "untestable_boundary": {
+      "n": 16,
+      "a_decision_accuracy": 1.0,
+      "b_decision_accuracy": 1.0
+    }
+  }
+}

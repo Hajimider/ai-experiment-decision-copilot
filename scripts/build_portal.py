@@ -1014,6 +1014,16 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       color: #78350F;
     }
 
+    .alert-banner.online-ok {
+      border-color: rgba(5, 150, 105, 0.32);
+      background: #ECFDF5;
+      color: #065F46;
+    }
+
+    .alert-banner.online-ok strong {
+      color: #064E3B;
+    }
+
     .hash-cell {
       display: inline-flex;
       align-items: center;
@@ -1424,8 +1434,8 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         <div class="card">
           <div class="card-header">
             <div>
-              <h2 class="card-title">6 个评测类别题量与离线通过率</h2>
-              <p class="card-desc">离线确定性路由器在全部 96 道基准题上的分项得分</p>
+              <h2 class="card-title" id="eval-cat-title">6 个评测类别题量与通过率</h2>
+              <p class="card-desc" id="eval-cat-desc">按评测主类统计基准题决策准确率</p>
             </div>
             <span class="meta-chip mono" id="eval-total-chip">合计 96 题</span>
           </div>
@@ -1435,13 +1445,42 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         <div class="card">
           <div class="card-header">
             <div>
-              <h2 class="card-title">5 项评测指标与 95% 置信区间</h2>
-              <p class="card-desc">Bootstrap 重采样 10,000 次；false_block_rate（误阻断率）越低越好</p>
+              <h2 class="card-title" id="eval-met-title">5 项评测指标与 95% 置信区间</h2>
+              <p class="card-desc" id="eval-met-desc">Bootstrap 重采样 10,000 次；false_block_rate（误阻断率）越低越好</p>
             </div>
-            <span class="badge badge-nogo">baseline_source: not_run</span>
+            <span class="badge badge-nogo" id="eval-baseline-badge">baseline_source: not_run</span>
           </div>
           <div id="chart-eval-metrics" class="chart-box"></div>
         </div>
+      </div>
+
+      <div class="card" id="eval-paired-card" style="display:none; margin-bottom: 18px;">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">配对统计推断明细（Exact Two-Sided McNemar + 10,000 次分层 Bootstrap 95% CI）</h2>
+            <p class="card-desc">System A 为无工具纯 Prompt 同模型基线，System B 为确定性统计工具 + RFC 6901 JSON-Pointer 证据核验 Agent</p>
+          </div>
+          <span class="badge badge-pass" id="eval-paired-chip">Paired A/B Completed</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>评测指标</th>
+                <th>角色</th>
+                <th>n</th>
+                <th>System A (纯 Prompt)</th>
+                <th>System B (工具+核验)</th>
+                <th>增益 Δ (B − A)</th>
+                <th>Δ 95% Bootstrap CI</th>
+                <th>分歧对 (仅A / 仅B)</th>
+                <th>精确 McNemar p</th>
+              </tr>
+            </thead>
+            <tbody id="eval-paired-tbody"></tbody>
+          </table>
+        </div>
+        <div class="card-footer-strip" id="eval-failure-strip"></div>
       </div>
 
       <div class="card">
@@ -3180,46 +3219,183 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         const es = SNAPSHOT.eval_summary || {};
         const manifest = es.manifest || {};
         const metrics = es.metrics || {};
+        const da = metrics.decision_accuracy || {};
+        const isPaired = es.status === "completed" && da.rate_a !== null && da.rate_a !== undefined;
 
-        document.getElementById("eval-meta-chips").innerHTML = `
+        document.getElementById("eval-meta-chips").innerHTML = isPaired
+          ? `
+          <span class="meta-chip"><strong>run_id</strong> <span class="mono">${escHtml(es.run_id || "—")}</span></span>
+          <span class="meta-chip"><strong>model</strong> <span class="mono">${escHtml(manifest.model || "—")}</span></span>
+          <span class="meta-chip"><strong>seed</strong> <span class="mono">${escHtml(manifest.seed ?? "—")}</span></span>
+          <span class="badge badge-pass">${escHtml(manifest.evaluation_scope || "online_live_llm_paired_ab")}</span>
+        `
+          : `
           <span class="meta-chip"><strong>run_id</strong> <span class="mono">${escHtml(es.run_id || "—")}</span></span>
           <span class="meta-chip"><strong>seed</strong> <span class="mono">${escHtml(manifest.seed ?? "—")}</span></span>
           <span class="badge badge-nogo">${escHtml(es.status || "offline_regression_only")}</span>
         `;
 
-        document.getElementById("eval-boundary-banner").innerHTML = `
-          <span style="font-size:16px;line-height:1;">⚠</span>
-          <div>
-            <strong>评测边界说明（offline_regression_only）：</strong>
-            当前结果为 <strong>${escHtml(manifest.case_count ?? 96)} 道</strong>固定基准题在确定性离线路由器（<span class="mono">${escHtml(manifest.model || "deterministic_offline_router")}</span>）上的回归验证。
-            <code>baseline_source = ${escHtml(manifest.baseline_source || "not_run")}</code>，因此 <span class="mono">rate_a</span>、<span class="mono">delta_pp</span> 与 <span class="mono">mcnemar_p</span> 均保持为空，未计入在线 LLM 对照结果。
-          </div>
-        `;
+        const bannerEl = document.getElementById("eval-boundary-banner");
+        if (isPaired) {
+          bannerEl.className = "alert-banner online-ok";
+          bannerEl.innerHTML = `
+            <span style="font-size:16px;line-height:1;">✓</span>
+            <div>
+              <strong>96 题冻结夹具系统配对（${escHtml(manifest.evaluation_scope || "online_live_llm_paired_ab")}）：</strong>
+              同模型 <span class="mono">${escHtml(manifest.model || "—")}</span>（<span class="mono">temperature=${escHtml(manifest.temperature ?? 0)}</span>）：<strong>System A（纯 Prompt）</strong>尝试 96 题（含 <span class="mono">case_033</span> 超时）；<strong>System B（Tool Calling + JSON-Pointer 证据核验）</strong>在线调用 LLM 92 题，其余 4 题由确定性入口前置处理（<span class="mono">case_069</span>–<span class="mono">071</span> 参数校验拦截、<span class="mono">case_072</span> 缺上下文直接澄清）。
+              采用双侧精确 McNemar 检验与按主类分层 <span class="mono">${fmtInt(manifest.bootstrap_resamples ?? 10000)}</span> 次同步 Bootstrap 95% CI（<span class="mono">seed=${escHtml(manifest.seed ?? 2026)}</span>）；“金标必填数值容差通过率”仅核对金标必填数值字段，运行记录基于本地保存产物（无独立供应商日志）。
+            </div>
+          `;
+        } else {
+          bannerEl.className = "alert-banner";
+          bannerEl.innerHTML = `
+            <span style="font-size:16px;line-height:1;">⚠</span>
+            <div>
+              <strong>评测边界说明（offline_regression_only）：</strong>
+              当前结果为 <strong>${escHtml(manifest.case_count ?? 96)} 道</strong>固定基准题在确定性离线路由器（<span class="mono">${escHtml(manifest.model || "deterministic_offline_router")}</span>）上的回归验证。
+              <code>baseline_source = ${escHtml(manifest.baseline_source || "not_run")}</code>，因此 <span class="mono">rate_a</span>、<span class="mono">delta_pp</span> 与 <span class="mono">mcnemar_p</span> 均保持为空，未计入在线 LLM 对照结果。
+            </div>
+          `;
+        }
+
+        const catTitle = document.getElementById("eval-cat-title");
+        const catDesc = document.getElementById("eval-cat-desc");
+        const metTitle = document.getElementById("eval-met-title");
+        const metDesc = document.getElementById("eval-met-desc");
+        const baseBadge = document.getElementById("eval-baseline-badge");
+        if (isPaired) {
+          catTitle.textContent = "6 个评测类别准确率对比（System A vs System B）";
+          catDesc.textContent = "同模型无工具纯 Prompt 基线（A）与工具增强核验 Agent（B）的分主类决策准确率";
+          metTitle.textContent = "5 项核心指标对比（A vs B）";
+          metDesc.textContent = "主指标及 4 项探索性指标；误阻断率越低越好";
+          baseBadge.className = "badge badge-pass";
+          baseBadge.textContent = `A: ${manifest.baseline_source || manifest.model || "online"}`;
+        } else {
+          catTitle.textContent = "6 个评测类别题量与离线通过率";
+          catDesc.textContent = "离线确定性路由器在全部 96 道基准题上的分项得分";
+          metTitle.textContent = "5 项评测指标与 95% 置信区间";
+          metDesc.textContent = "Bootstrap 重采样 10,000 次；false_block_rate（误阻断率）越低越好";
+          baseBadge.className = "badge badge-nogo";
+          baseBadge.textContent = `baseline_source: ${manifest.baseline_source || "not_run"}`;
+        }
 
         const metricDefs = [
-          { key: "decision_accuracy", label: "决策准确率 (主指标)", accent: PALETTE.indigo, note: "decision_accuracy" },
-          { key: "gate_recall", label: "高风险门禁召回率", accent: PALETTE.emerald, note: "gate_recall" },
-          { key: "false_block_rate", label: "误阻断率（越低越好）", accent: PALETTE.cyan, note: "false_block_rate" },
-          { key: "numeric_zero_hallucination", label: "数值零幻觉率", accent: PALETTE.violet, note: "numeric_zero_hallucination" },
-          { key: "evidence_chain_pass_rate", label: "证据链校验通过率", accent: PALETTE.amber, note: "evidence_chain_pass_rate" },
+          { key: "decision_accuracy", label: "决策准确率 (主指标)", accent: PALETTE.indigo, lowerBetter: false },
+          { key: "gate_recall", label: "高风险门禁召回率", accent: PALETTE.emerald, lowerBetter: false },
+          { key: "false_block_rate", label: "误阻断率（越低越好）", accent: PALETTE.cyan, lowerBetter: true },
+          { key: "numeric_zero_hallucination", label: "金标必填数值容差通过率", accent: PALETTE.violet, lowerBetter: false },
+          { key: "evidence_chain_pass_rate", label: "证据链校验通过率", accent: PALETTE.amber, lowerBetter: false },
         ];
+
+        const fmtDeltaPp = (v) => {
+          if (v === null || v === undefined || Number.isNaN(Number(v))) return "—";
+          const n = Number(v);
+          return `${n > 0 ? "+" : ""}${n.toFixed(1)} pp`;
+        };
 
         document.getElementById("eval-kpis").innerHTML = metricDefs
           .map((d) => {
             const m = metrics[d.key] || {};
-            const ci = Array.isArray(m.ci_b) ? `[${fmtPct(m.ci_b[0], 1)}, ${fmtPct(m.ci_b[1], 1)}]` : "—";
+            const ciB = Array.isArray(m.ci_b) ? `[${fmtPct(m.ci_b[0], 1)}, ${fmtPct(m.ci_b[1], 1)}]` : "—";
+            let footHtml = `<span class="mono">95% CI ${escHtml(ciB)}</span>`;
+            if (isPaired && d.key === "evidence_chain_pass_rate") {
+              footHtml = `<span class="mono">95% CI ${escHtml(ciB)}</span><span style="color:#64748B;">含4次前置免核验，实检91/92</span>`;
+            } else if (isPaired && m.rate_a !== null && m.rate_a !== undefined) {
+              const deltaVal = Number(m.delta_pp ?? 0);
+              const improved = d.lowerBetter ? deltaVal <= 0 : deltaVal >= 0;
+              const deltaCls = improved ? "badge-pass" : "badge-fail";
+              footHtml = `
+                <span class="mono">A: ${fmtPct(m.rate_a, 1)}</span>
+                <span class="badge ${deltaCls} mono">${escHtml(fmtDeltaPp(m.delta_pp))}</span>
+                <span class="mono" style="color:#64748B;">p=${escHtml(fmtP(m.mcnemar_p))}</span>
+              `;
+            }
             return `
               <div class="kpi-card" style="--accent:${d.accent}">
                 <div class="kpi-label"><span>${escHtml(d.label)}</span><span class="mono" style="font-size:10.5px;">n=${m.n ?? "—"}</span></div>
                 <div class="kpi-value">${fmtPct(m.rate_b, 1)}</div>
-                <div class="kpi-foot"><span class="mono">95% CI ${escHtml(ci)}</span></div>
+                <div class="kpi-foot">${footHtml}</div>
               </div>`;
           })
           .join("");
 
+        // Paired Statistical Inference Table
+        const pairedCard = document.getElementById("eval-paired-card");
+        if (isPaired) {
+          pairedCard.style.display = "block";
+          document.getElementById("eval-paired-chip").textContent = `model: ${manifest.model || "online"} · T=${manifest.temperature ?? 0}`;
+          const rowDefs = [
+            { key: "decision_accuracy", name: "决策准确率", lowerBetter: false },
+            { key: "gate_recall", name: "高风险门禁召回率", lowerBetter: false },
+            { key: "false_block_rate", name: "误阻断率*", lowerBetter: true },
+            { key: "numeric_zero_hallucination", name: "金标必填数值容差通过率", lowerBetter: false },
+            { key: "evidence_chain_pass_rate", name: "证据链通过率", lowerBetter: false },
+          ];
+          document.getElementById("eval-paired-tbody").innerHTML = rowDefs
+            .map((r) => {
+              const m = metrics[r.key] || {};
+              const hasA = m.rate_a !== null && m.rate_a !== undefined;
+              const ciA = Array.isArray(m.ci_a) ? `[${fmtPct(m.ci_a[0], 1)}, ${fmtPct(m.ci_a[1], 1)}]` : "";
+              const ciB = Array.isArray(m.ci_b) ? `[${fmtPct(m.ci_b[0], 1)}, ${fmtPct(m.ci_b[1], 1)}]` : "";
+              const ciD = Array.isArray(m.ci_delta_pp)
+                ? `[${m.ci_delta_pp[0] > 0 ? "+" : ""}${Number(m.ci_delta_pp[0]).toFixed(1)}, ${m.ci_delta_pp[1] > 0 ? "+" : ""}${Number(m.ci_delta_pp[1]).toFixed(1)}] pp`
+                : "—";
+              const disc = hasA ? `${m.only_a ?? 0} / ${m.only_b ?? 0}` : "—";
+              const roleBadge = m.role === "primary"
+                ? '<span class="badge badge-plan">primary</span>'
+                : '<span class="badge badge-tag">exploratory</span>';
+              const deltaCell = hasA
+                ? `<span class="badge ${(r.lowerBetter ? Number(m.delta_pp) <= 0 : Number(m.delta_pp) >= 0) ? "badge-pass" : "badge-fail"} mono">${escHtml(fmtDeltaPp(m.delta_pp))}</span>`
+                : '<span class="mono" style="color:#64748B;">N/A (仅B)</span>';
+              const bNote = r.key === "evidence_chain_pass_rate"
+                ? `<div style="font-size:10.5px;color:#64748B;margin-top:2px;">含 4 次免核验 · 实检 91/92</div>`
+                : "";
+              return `
+                <tr>
+                  <td style="font-weight:600;color:#0F172A;white-space:normal;">${escHtml(r.name)}<div class="mono" style="font-size:10.5px;font-weight:400;color:#64748B;margin-top:1px;">${escHtml(r.key)}</div></td>
+                  <td>${roleBadge}</td>
+                  <td class="mono">${escHtml(m.n ?? "—")}</td>
+                  <td class="mono">${hasA ? `<strong>${fmtPct(m.rate_a, 1)}</strong> <span style="color:#64748B;font-size:11px;">${escHtml(ciA)}</span>` : "—"}</td>
+                  <td class="mono"><strong>${fmtPct(m.rate_b, 1)}</strong> <span style="color:#64748B;font-size:11px;">${escHtml(ciB)}</span>${bNote}</td>
+                  <td>${deltaCell}</td>
+                  <td class="mono">${escHtml(ciD)}</td>
+                  <td class="mono">${escHtml(disc)}</td>
+                  <td class="mono" style="font-weight:700;">${hasA ? escHtml(fmtP(m.mcnemar_p)) : "—"}</td>
+                </tr>`;
+            })
+            .join("");
+
+          const fb = es.failure_breakdown || {};
+          const fmtFb = (sys) => {
+            const counts = fb[sys] || {};
+            const entries = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+            if (!entries.length) return `System ${sys}: 0 项错误`;
+            const total = entries.reduce((acc, [, v]) => acc + v, 0);
+            const detail = entries.map(([k, v]) => `${k}=${v}`).join(", ");
+            return `System ${sys}: ${total} 项错误（${detail}）`;
+          };
+          document.getElementById("eval-failure-strip").innerHTML = `
+            <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;width:100%;">
+              <span><strong>failures.csv 错误分布：</strong></span>
+              <span class="mono">${escHtml(fmtFb("A"))}</span>
+              <span>·</span>
+              <span class="mono">${escHtml(fmtFb("B"))}</span>
+            </div>
+            <div style="font-size:11px;color:#64748B;width:100%;margin-top:2px;">
+              <strong>证据链核验注：</strong>98.96% (95/96) 含 4 次前置拦截/澄清免核验（<span class="mono">case_069</span>–<span class="mono">071</span> 参数校验拦截、<span class="mono">case_072</span> 缺上下文直接澄清），实际经核验器校验 <strong>91/92</strong>（<span class="mono">case_095</span> 因漏报 <span class="mono">/srm_p</span> 被拒）。
+            </div>
+          `;
+        } else {
+          pairedCard.style.display = "none";
+        }
+
+        const statusDesc = isPaired
+          ? "已完成在线双臂配对评测（System A 纯 Prompt vs System B 工具增强）"
+          : "标记当前仅完成离线回归，未运行 LLM 基线";
+
         const manifestRows = [
           ["run_id", manifest.run_id, "单次评测运行唯一标识"],
-          ["status", manifest.status, "标记当前仅完成离线回归，未运行 LLM 基线"],
+          ["status", manifest.status, statusDesc],
           ["evaluation_scope", manifest.evaluation_scope, "评测口径定义"],
           ["mode", manifest.mode, "执行模式（offline / online）"],
           ["model", manifest.model, "被测路由器 / 模型标识"],
@@ -3267,6 +3443,8 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       function renderEvalCharts() {
         const es = SNAPSHOT.eval_summary || {};
         const metrics = es.metrics || {};
+        const da = metrics.decision_accuracy || {};
+        const isPaired = es.status === "completed" && da.rate_a !== null && da.rate_a !== undefined;
         const byCat = metrics.by_category || {};
         const catEntries = Object.entries(byCat).sort((a, b) => b[1].n - a[1].n);
         const catColors = [
@@ -3280,63 +3458,148 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 
         const cCat = getChart("chart-eval-categories");
         if (cCat) {
-          cCat.setOption(
-            {
-              animationDuration: 340,
-              tooltip: {
-                trigger: "axis",
-                axisPointer: { type: "shadow" },
-                backgroundColor: "rgba(255,255,255,0.98)",
-                borderColor: "#E2E8F0",
-                textStyle: { color: "#0F172A", fontSize: 12 },
-                formatter: (params) => {
-                  const idx = params[0]?.dataIndex ?? 0;
-                  const [key, info] = catEntries[idx];
-                  return `<strong>${escHtml(CATEGORY_LABELS[key] || key)}</strong><br/>题量：<strong>${info.n}</strong> 题<br/>离线准确率：<strong class="mono">${fmtPct(info.b_decision_accuracy, 1)}</strong>`;
-                },
-              },
-              grid: { top: 26, left: 132, right: 112, bottom: 42 },
-              xAxis: {
-                type: "value",
-                max: 24,
-                name: "题量 (n)",
-                nameLocation: "middle",
-                nameGap: 26,
-                nameTextStyle: { color: "#64748B", fontSize: 11.5 },
-                splitLine: { lineStyle: { color: "#E2E8F0", type: "dashed" } },
-                axisLabel: { color: "#64748B", fontSize: 11 },
-              },
-              yAxis: {
-                type: "category",
-                inverse: true,
-                data: catEntries.map(([k]) => CATEGORY_LABELS[k] || k),
-                axisLine: { lineStyle: { color: "#CBD5E1" } },
-                axisTick: { show: false },
-                axisLabel: { color: "#0F172A", fontSize: 12, fontWeight: 600 },
-              },
-              series: [
-                {
-                  type: "bar",
-                  barMaxWidth: 26,
-                  data: catEntries.map(([, info], idx) => ({
-                    value: info.n,
-                    acc: info.b_decision_accuracy,
-                    itemStyle: { color: catColors[idx % catColors.length], borderRadius: [0, 6, 6, 0] },
-                  })),
-                  label: {
-                    show: true,
-                    position: "right",
-                    distance: 8,
-                    color: "#0F172A",
-                    fontSize: 11.5,
-                    fontWeight: 700,
-                    formatter: (p) => `${p.value} 题 · ${fmtPct(p.data.acc, 0)}`,
+          if (isPaired) {
+            cCat.setOption(
+              {
+                animationDuration: 340,
+                tooltip: {
+                  trigger: "axis",
+                  axisPointer: { type: "shadow" },
+                  backgroundColor: "rgba(255,255,255,0.98)",
+                  borderColor: "#E2E8F0",
+                  textStyle: { color: "#0F172A", fontSize: 12 },
+                  formatter: (params) => {
+                    const idx = params[0]?.dataIndex ?? 0;
+                    const [key, info] = catEntries[idx];
+                    return `<strong>${escHtml(CATEGORY_LABELS[key] || key)}</strong> (n=${info.n})<br/>System A (纯 Prompt)：<strong class="mono">${fmtPct(info.a_decision_accuracy, 1)}</strong><br/>System B (工具+核验)：<strong class="mono">${fmtPct(info.b_decision_accuracy, 1)}</strong>`;
                   },
                 },
-              ],
-            },
-            true
-          );
+                legend: {
+                  top: 2,
+                  left: "center",
+                  itemWidth: 12,
+                  itemHeight: 12,
+                  itemGap: 18,
+                  textStyle: { color: "#334155", fontSize: 11.5, fontWeight: 600 },
+                },
+                grid: { top: 38, left: 150, right: 56, bottom: 42 },
+                xAxis: {
+                  type: "value",
+                  min: 0,
+                  max: 100,
+                  interval: 20,
+                  name: "决策准确率 (%)",
+                  nameLocation: "middle",
+                  nameGap: 26,
+                  nameTextStyle: { color: "#64748B", fontSize: 11.5 },
+                  splitLine: { lineStyle: { color: "#E2E8F0", type: "dashed" } },
+                  axisLabel: { color: "#64748B", fontSize: 11, formatter: "{value}%" },
+                },
+                yAxis: {
+                  type: "category",
+                  inverse: true,
+                  data: catEntries.map(([k, info]) => `${CATEGORY_LABELS[k] || k} (${info.n})`),
+                  axisLine: { lineStyle: { color: "#CBD5E1" } },
+                  axisTick: { show: false },
+                  axisLabel: { color: "#0F172A", fontSize: 11.5, fontWeight: 600 },
+                },
+                series: [
+                  {
+                    name: "System A (无工具纯 Prompt)",
+                    type: "bar",
+                    barMaxWidth: 14,
+                    barGap: "20%",
+                    itemStyle: { color: "#94A3B8", borderRadius: [0, 4, 4, 0] },
+                    label: {
+                      show: true,
+                      position: "right",
+                      distance: 5,
+                      color: "#475569",
+                      fontSize: 10.5,
+                      fontWeight: 600,
+                      formatter: (p) => `${Number(p.value).toFixed(0)}%`,
+                    },
+                    data: catEntries.map(([, info]) => Number(((info.a_decision_accuracy ?? 0) * 100).toFixed(1))),
+                  },
+                  {
+                    name: "System B (工具增强 + 证据核验)",
+                    type: "bar",
+                    barMaxWidth: 14,
+                    itemStyle: { color: PALETTE.indigo, borderRadius: [0, 4, 4, 0] },
+                    label: {
+                      show: true,
+                      position: "right",
+                      distance: 5,
+                      color: PALETTE.indigo,
+                      fontSize: 10.5,
+                      fontWeight: 700,
+                      formatter: (p) => `${Number(p.value).toFixed(0)}%`,
+                    },
+                    data: catEntries.map(([, info]) => Number(((info.b_decision_accuracy ?? 0) * 100).toFixed(1))),
+                  },
+                ],
+              },
+              true
+            );
+          } else {
+            cCat.setOption(
+              {
+                animationDuration: 340,
+                tooltip: {
+                  trigger: "axis",
+                  axisPointer: { type: "shadow" },
+                  backgroundColor: "rgba(255,255,255,0.98)",
+                  borderColor: "#E2E8F0",
+                  textStyle: { color: "#0F172A", fontSize: 12 },
+                  formatter: (params) => {
+                    const idx = params[0]?.dataIndex ?? 0;
+                    const [key, info] = catEntries[idx];
+                    return `<strong>${escHtml(CATEGORY_LABELS[key] || key)}</strong><br/>题量：<strong>${info.n}</strong> 题<br/>离线准确率：<strong class="mono">${fmtPct(info.b_decision_accuracy, 1)}</strong>`;
+                  },
+                },
+                grid: { top: 26, left: 132, right: 112, bottom: 42 },
+                xAxis: {
+                  type: "value",
+                  max: 24,
+                  name: "题量 (n)",
+                  nameLocation: "middle",
+                  nameGap: 26,
+                  nameTextStyle: { color: "#64748B", fontSize: 11.5 },
+                  splitLine: { lineStyle: { color: "#E2E8F0", type: "dashed" } },
+                  axisLabel: { color: "#64748B", fontSize: 11 },
+                },
+                yAxis: {
+                  type: "category",
+                  inverse: true,
+                  data: catEntries.map(([k]) => CATEGORY_LABELS[k] || k),
+                  axisLine: { lineStyle: { color: "#CBD5E1" } },
+                  axisTick: { show: false },
+                  axisLabel: { color: "#0F172A", fontSize: 12, fontWeight: 600 },
+                },
+                series: [
+                  {
+                    type: "bar",
+                    barMaxWidth: 26,
+                    data: catEntries.map(([, info], idx) => ({
+                      value: info.n,
+                      acc: info.b_decision_accuracy,
+                      itemStyle: { color: catColors[idx % catColors.length], borderRadius: [0, 6, 6, 0] },
+                    })),
+                    label: {
+                      show: true,
+                      position: "right",
+                      distance: 8,
+                      color: "#0F172A",
+                      fontSize: 11.5,
+                      fontWeight: 700,
+                      formatter: (p) => `${p.value} 题 · ${fmtPct(p.data.acc, 0)}`,
+                    },
+                  },
+                ],
+              },
+              true
+            );
+          }
         }
 
         const cMet = getChart("chart-eval-metrics");
@@ -3345,75 +3608,172 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
             { key: "decision_accuracy", label: "决策准确率\n(n=96)", color: PALETTE.indigo },
             { key: "gate_recall", label: "门禁召回率\n(n=30)", color: PALETTE.emerald },
             { key: "false_block_rate", label: "误阻断率*\n(越低越好, n=66)", color: PALETTE.cyan },
-            { key: "numeric_zero_hallucination", label: "零数值幻觉\n(n=92)", color: PALETTE.violet },
+            { key: "numeric_zero_hallucination", label: "金标必填数值\n容差通过 (n=92)", color: PALETTE.violet },
             { key: "evidence_chain_pass_rate", label: "证据链通过\n(n=96)", color: PALETTE.amber },
           ];
 
-          cMet.setOption(
-            {
-              animationDuration: 340,
-              tooltip: {
-                trigger: "axis",
-                axisPointer: { type: "shadow" },
-                backgroundColor: "rgba(255,255,255,0.98)",
-                borderColor: "#E2E8F0",
-                textStyle: { color: "#0F172A", fontSize: 12 },
-                formatter: (params) => {
-                  const idx = params[0]?.dataIndex ?? 0;
-                  const item = items[idx];
-                  const m = metrics[item.key] || {};
-                  const ci = Array.isArray(m.ci_b) ? `[${fmtPct(m.ci_b[0], 1)}, ${fmtPct(m.ci_b[1], 1)}]` : "—";
-                  return `<strong>${escHtml(item.key)}</strong><br/>得分 (B)：<strong class="mono">${fmtPct(m.rate_b, 1)}</strong><br/>95% CI：<span class="mono">${ci}</span><br/>样本量：<span class="mono">n=${m.n}</span>`;
+          if (isPaired) {
+            cMet.setOption(
+              {
+                animationDuration: 340,
+                tooltip: {
+                  trigger: "axis",
+                  axisPointer: { type: "shadow" },
+                  backgroundColor: "rgba(255,255,255,0.98)",
+                  borderColor: "#E2E8F0",
+                  textStyle: { color: "#0F172A", fontSize: 12 },
+                  formatter: (params) => {
+                    const idx = params[0]?.dataIndex ?? 0;
+                    const item = items[idx];
+                    const m = metrics[item.key] || {};
+                    const hasA = m.rate_a !== null && m.rate_a !== undefined;
+                    const lineA = hasA ? `System A：<strong class="mono">${fmtPct(m.rate_a, 1)}</strong><br/>` : "System A：N/A（无工具证据链）<br/>";
+                    const lineP = hasA ? `<br/>McNemar p：<span class="mono">${fmtP(m.mcnemar_p)}</span>` : "";
+                    return `<strong>${escHtml(item.key)}</strong> (n=${m.n})<br/>${lineA}System B：<strong class="mono">${fmtPct(m.rate_b, 1)}</strong>${lineP}`;
+                  },
                 },
-              },
-              grid: { top: 56, left: 56, right: 24, bottom: 68 },
-              xAxis: {
-                type: "category",
-                data: items.map((i) => i.label),
-                axisLine: { lineStyle: { color: "#CBD5E1" } },
-                axisTick: { show: false },
-                axisLabel: { color: "#0F172A", fontSize: 11, fontWeight: 600, interval: 0, lineHeight: 15, margin: 10 },
-              },
-              yAxis: {
-                type: "value",
-                min: 0,
-                max: 100,
-                interval: 20,
-                name: "得分 (%)",
-                nameLocation: "middle",
-                nameGap: 38,
-                nameTextStyle: { color: "#64748B", fontSize: 11.5 },
-                axisLabel: { color: "#64748B", fontSize: 11, formatter: "{value}%" },
-                splitLine: { lineStyle: { color: "#E2E8F0", type: "dashed" } },
-              },
-              series: [
-                {
-                  type: "bar",
-                  barMaxWidth: 42,
-                  showBackground: true,
-                  backgroundStyle: { color: "rgba(37, 99, 235, 0.05)", borderRadius: [6, 6, 0, 0] },
-                  data: items.map((i) => {
-                    const m = metrics[i.key] || {};
-                    const pct = Number(((m.rate_b ?? 0) * 100).toFixed(1));
-                    return {
-                      value: pct,
-                      itemStyle: { color: i.color, borderRadius: [6, 6, 0, 0] },
-                      label: {
-                        show: true,
-                        position: "top",
-                        distance: 6,
-                        color: i.color,
-                        fontWeight: 700,
-                        fontSize: 12,
-                        formatter: () => `${pct.toFixed(1)}%`,
-                      },
-                    };
-                  }),
+                legend: {
+                  top: 4,
+                  left: "center",
+                  itemWidth: 12,
+                  itemHeight: 12,
+                  itemGap: 18,
+                  textStyle: { color: "#334155", fontSize: 11.5, fontWeight: 600 },
                 },
-              ],
-            },
-            true
-          );
+                grid: { top: 48, left: 56, right: 20, bottom: 68 },
+                xAxis: {
+                  type: "category",
+                  data: items.map((i) => i.label),
+                  axisLine: { lineStyle: { color: "#CBD5E1" } },
+                  axisTick: { show: false },
+                  axisLabel: { color: "#0F172A", fontSize: 10.5, fontWeight: 600, interval: 0, lineHeight: 15, margin: 10 },
+                },
+                yAxis: {
+                  type: "value",
+                  min: 0,
+                  max: 108,
+                  interval: 20,
+                  name: "得分 (%)",
+                  nameLocation: "middle",
+                  nameGap: 38,
+                  nameTextStyle: { color: "#64748B", fontSize: 11.5 },
+                  axisLabel: { color: "#64748B", fontSize: 11, formatter: (v) => (v <= 100 ? `${v}%` : "") },
+                  splitLine: { lineStyle: { color: "#E2E8F0", type: "dashed" } },
+                },
+                series: [
+                  {
+                    name: "System A (无工具纯 Prompt)",
+                    type: "bar",
+                    barMaxWidth: 22,
+                    barGap: "32%",
+                    itemStyle: { color: "#94A3B8", borderRadius: [5, 5, 0, 0] },
+                    label: {
+                      show: true,
+                      position: "top",
+                      distance: 5,
+                      color: "#475569",
+                      fontSize: 9.5,
+                      fontWeight: 600,
+                      formatter: (p) => (p.value === null || p.value === undefined ? "" : `${Number(p.value).toFixed(1)}%`),
+                    },
+                    data: items.map((i) => {
+                      const m = metrics[i.key] || {};
+                      return m.rate_a === null || m.rate_a === undefined ? null : Number((m.rate_a * 100).toFixed(1));
+                    }),
+                  },
+                  {
+                    name: "System B (工具增强 + 证据核验)",
+                    type: "bar",
+                    barMaxWidth: 22,
+                    data: items.map((i) => {
+                      const m = metrics[i.key] || {};
+                      const pct = Number(((m.rate_b ?? 0) * 100).toFixed(1));
+                      return {
+                        value: pct,
+                        itemStyle: { color: i.color, borderRadius: [5, 5, 0, 0] },
+                        label: {
+                          show: true,
+                          position: "top",
+                          distance: 5,
+                          color: i.color,
+                          fontWeight: 700,
+                          fontSize: 9.5,
+                          formatter: () => `${pct.toFixed(1)}%`,
+                        },
+                      };
+                    }),
+                  },
+                ],
+              },
+              true
+            );
+          } else {
+            cMet.setOption(
+              {
+                animationDuration: 340,
+                tooltip: {
+                  trigger: "axis",
+                  axisPointer: { type: "shadow" },
+                  backgroundColor: "rgba(255,255,255,0.98)",
+                  borderColor: "#E2E8F0",
+                  textStyle: { color: "#0F172A", fontSize: 12 },
+                  formatter: (params) => {
+                    const idx = params[0]?.dataIndex ?? 0;
+                    const item = items[idx];
+                    const m = metrics[item.key] || {};
+                    const ci = Array.isArray(m.ci_b) ? `[${fmtPct(m.ci_b[0], 1)}, ${fmtPct(m.ci_b[1], 1)}]` : "—";
+                    return `<strong>${escHtml(item.key)}</strong><br/>得分 (B)：<strong class="mono">${fmtPct(m.rate_b, 1)}</strong><br/>95% CI：<span class="mono">${ci}</span><br/>样本量：<span class="mono">n=${m.n}</span>`;
+                  },
+                },
+                grid: { top: 56, left: 56, right: 24, bottom: 68 },
+                xAxis: {
+                  type: "category",
+                  data: items.map((i) => i.label),
+                  axisLine: { lineStyle: { color: "#CBD5E1" } },
+                  axisTick: { show: false },
+                  axisLabel: { color: "#0F172A", fontSize: 11, fontWeight: 600, interval: 0, lineHeight: 15, margin: 10 },
+                },
+                yAxis: {
+                  type: "value",
+                  min: 0,
+                  max: 100,
+                  interval: 20,
+                  name: "得分 (%)",
+                  nameLocation: "middle",
+                  nameGap: 38,
+                  nameTextStyle: { color: "#64748B", fontSize: 11.5 },
+                  axisLabel: { color: "#64748B", fontSize: 11, formatter: "{value}%" },
+                  splitLine: { lineStyle: { color: "#E2E8F0", type: "dashed" } },
+                },
+                series: [
+                  {
+                    type: "bar",
+                    barMaxWidth: 42,
+                    showBackground: true,
+                    backgroundStyle: { color: "rgba(37, 99, 235, 0.05)", borderRadius: [6, 6, 0, 0] },
+                    data: items.map((i) => {
+                      const m = metrics[i.key] || {};
+                      const pct = Number(((m.rate_b ?? 0) * 100).toFixed(1));
+                      return {
+                        value: pct,
+                        itemStyle: { color: i.color, borderRadius: [6, 6, 0, 0] },
+                        label: {
+                          show: true,
+                          position: "top",
+                          distance: 6,
+                          color: i.color,
+                          fontWeight: 700,
+                          fontSize: 12,
+                          formatter: () => `${pct.toFixed(1)}%`,
+                        },
+                      };
+                    }),
+                  },
+                ],
+              },
+              true
+            );
+          }
         }
       }
 

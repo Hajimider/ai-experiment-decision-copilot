@@ -17,6 +17,7 @@ outputs/*
 !outputs/eval/
 outputs/eval/*
 !outputs/eval/offline_96_v1/
+!outputs/eval/online_96_v1/
 *.parquet
 .DS_Store
 Thumbs.db

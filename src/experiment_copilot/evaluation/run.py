@@ -6,7 +6,9 @@ import csv
 import hashlib
 import json
 import math
+import time
 import uuid
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
@@ -32,7 +34,7 @@ from experiment_copilot.data.repository import (
 from experiment_copilot.decision.service import DecisionService
 from experiment_copilot.evaluation.paired import evaluate_paired_metric
 
-PROMPT_VERSION = "v1.0.0"
+PROMPT_VERSION = "v1.1.0"
 EVAL_SEED = 2026
 BOOTSTRAP_RESAMPLES = 10_000
 
@@ -205,30 +207,75 @@ def _predict_system_a_online(
         raise UpstreamUnavailableError("Online eval requires AI_API_KEY.")
     from openai import OpenAI
 
-    client = OpenAI(api_key=config.ai_api_key, base_url=config.ai_base_url, timeout=45.0)
+    client = OpenAI(api_key=config.ai_api_key, base_url=config.ai_base_url, timeout=60.0)
     prompt_payload = {
         "question": case["question"],
         "context": case.get("context", {}),
         "fixture_summary": fixture,
     }
     system_prompt = (
-        "你是 A/B 实验统计分析助手（无外部计算工具）。请严格仅输出 JSON 对象："
+        "你是 A/B 实验统计分析助手（无外部计算工具）。请根据题目、context 与 fixture_summary 独立完成统计判断与数值计算，"
+        "严格仅输出 JSON 对象：\n"
         '{"action": "GO|NO_GO|HOLD|BLOCK|PLAN|CLARIFY", '
         '"reason_code": "...", '
         '"claims": {"/path": number}, '
-        '"units": {"/path": "unit"}}。'
+        '"units": {"/path": "unit"}}\n'
+        "【合法 reason_code 枚举】\n"
+        "PRIMARY_PASS, HARM, INSUFFICIENT_EVIDENCE, WAIT_PLANNED_LOOK, SRM_FAIL, SRM_UNKNOWN, "
+        "COUNT_CONFLICT, MISSING_CHECKPOINT, INSUFFICIENT_SAMPLE, MISSING_VARIANCE, "
+        "ZERO_VARIANCE_BOTH, SEQUENTIAL_PLAN_INVALID, MISSED_PLANNED_LOOK, INFO_REGRESSION, "
+        "DESIGN_COMPUTED, MISSING_CONTEXT, INVALID_DESIGN_PARAMS。\n"
+        "【统计与决策口径】\n"
+        "1. 缺少 analysis/design 上下文 -> CLARIFY / MISSING_CONTEXT；非法设计参数 -> BLOCK / INVALID_DESIGN_PARAMS。\n"
+        "2. 质量门禁优先：跨指标样本计数冲突 -> BLOCK / COUNT_CONFLICT；期望样本<5或分流假设不适用 -> BLOCK / SRM_UNKNOWN；"
+        "50/50 卡方 SRM p < alpha_srm -> BLOCK / SRM_FAIL；n<2 -> INSUFFICIENT_SAMPLE；缺失方差 -> MISSING_VARIANCE；"
+        "双侧零方差 -> ZERO_VARIANCE_BOTH；序贯漏检/信息回退/参数非法 -> 对应 BLOCK。\n"
+        "3. 固定周期 fixed_welch：未到 final_look -> HOLD / WAIT_PLANNED_LOOK；终点按同族 Holm 校正 p<=alpha 且 direction*effect>=delta_min -> GO / PRIMARY_PASS，"
+        "显著反向 -> NO_GO / HARM，否则 NO_GO / INSUFFICIENT_EVIDENCE（BH 仅探索，贝叶斯后验仅辅助）。\n"
+        "4. 序贯 msprt 按 p_av<=alpha、obf 按对称边界 |Z|>=boundary 判定首次越界锁定，未越界且未到终点 -> HOLD / WAIT_PLANNED_LOOK。\n"
+        "5. 实验前设计 PLAN / DESIGN_COMPUTED：固定周期等分流双侧正态近似，二元 var=p0*(1-p0)，"
+        "n_per_arm=max(2, ceil(2*var*(z_{1-alpha/2}+z_power)^2 / mde^2))，total=2*n_per_arm，days=ceil(total/daily_total)。\n"
+        "【标准 JSON-Pointer 路径与单位】\n"
+        "- 诊断：/look(look), /srm_p(p_value), /effect(effect), /welch_p(p_value), /adjusted/holm(p_value), "
+        "/adjusted/bh(p_value), /sequence/p_av(p_value), /sequence/z(z_score), /sequence/boundary(boundary), "
+        "/first_crossing(look), /ci/low(effect), /ci/high(effect), /bayes/probability(probability)\n"
+        "- 设计：/n_per_arm(count), /total(count), /mde(二元用 proportion_pp 且值为小数如 0.01，连续用 effect), /days(days)。\n"
+        "请只输出有据可依的数值（claims 的值为 JSON 数字，units 使用上述精确单位名）。"
     )
     trace_id = f"eval_a_{uuid.uuid4().hex[:10]}"
+    resp = None
+    last_exc: Exception | None = None
+    for attempt in range(3):
+        try:
+            resp = client.chat.completions.create(
+                model=config.ai_model,
+                temperature=0.0,
+                messages=[
+                    {"role": "system", "content": system_prompt},
+                    {"role": "user", "content": json.dumps(prompt_payload, ensure_ascii=False)},
+                ],
+                response_format={"type": "json_object"},
+            )
+            break
+        except Exception as exc:
+            last_exc = exc
+            if attempt < 2:
+                time.sleep(1.5 * (attempt + 1))
+
+    if resp is None:
+        return {
+            "case_id": case["case_id"],
+            "system": "A",
+            "action": "ERROR",
+            "reason_code": "UPSTREAM_ERROR",
+            "claims": {},
+            "units": {},
+            "evidence_chain_ok": None,
+            "trace_id": trace_id,
+            "error": str(last_exc),
+        }
+
     try:
-        resp = client.chat.completions.create(
-            model=config.ai_model,
-            temperature=0.0,
-            messages=[
-                {"role": "system", "content": system_prompt},
-                {"role": "user", "content": json.dumps(prompt_payload, ensure_ascii=False)},
-            ],
-            response_format={"type": "json_object"},
-        )
         parsed = json.loads(resp.choices[0].message.content or "{}")
         return {
             "case_id": case["case_id"],
@@ -246,7 +293,7 @@ def _predict_system_a_online(
             "case_id": case["case_id"],
             "system": "A",
             "action": "ERROR",
-            "reason_code": "UPSTREAM_ERROR",
+            "reason_code": "FORMAT_ERROR",
             "claims": {},
             "units": {},
             "evidence_chain_ok": None,
@@ -419,6 +466,7 @@ def run_evaluation(
     run_id: str | None = None,
     config: AppConfig | None = None,
     n_resamples: int = BOOTSTRAP_RESAMPLES,
+    max_workers: int | None = None,
 ) -> EvalSummary:
     """Execute the 96-case evaluation suite and emit all 5 contract artifacts to outputs/eval/{run_id}/."""
     cfg = config or AppConfig.from_env()
@@ -468,24 +516,46 @@ def run_evaluation(
     evidence_b_scores: list[int | None] = []
 
     has_system_a = (mode == "online") or (baseline_by_id is not None)
+    workers = max_workers if max_workers is not None else (6 if mode == "online" else 1)
 
-    for case in cases:
+    def _eval_one(
+        case: dict[str, Any],
+    ) -> tuple[dict[str, Any] | None, dict[str, Any]]:
         cid = case["case_id"]
-        gold = gold_by_id[cid]
-        categories.append(case["category"])
-
         fixture: dict[str, Any] | None = None
         if case.get("fixture_id"):
             fpath = fixtures_dir / f"{case['fixture_id']}.json"
             fixture = json.loads(fpath.read_text(encoding="utf-8"))
 
-        # System A
         pred_a: dict[str, Any] | None = None
-        sc_a: dict[str, int | None] | None = None
         if mode == "online":
             pred_a = _predict_system_a_online(case, fixture, config=cfg)
         elif baseline_by_id is not None and cid in baseline_by_id:
             pred_a = baseline_by_id[cid]
+
+        pred_b = _predict_system_b(case, fixture, mode=mode, config=cfg)
+        return pred_a, pred_b
+
+    results_by_idx: dict[int, tuple[dict[str, Any] | None, dict[str, Any]]] = {}
+    if workers > 1 and mode == "online":
+        with ThreadPoolExecutor(max_workers=workers) as pool:
+            fut_to_idx = {pool.submit(_eval_one, case): idx for idx, case in enumerate(cases)}
+            for done_cnt, fut in enumerate(as_completed(fut_to_idx), start=1):
+                idx = fut_to_idx[fut]
+                results_by_idx[idx] = fut.result()
+                if done_cnt % 12 == 0 or done_cnt == len(cases):
+                    print(f"[eval online] completed {done_cnt}/{len(cases)} cases", flush=True)
+    else:
+        for idx, case in enumerate(cases):
+            results_by_idx[idx] = _eval_one(case)
+
+    for idx, case in enumerate(cases):
+        cid = case["case_id"]
+        gold = gold_by_id[cid]
+        categories.append(case["category"])
+
+        pred_a, pred_b = results_by_idx[idx]
+        sc_a: dict[str, int | None] | None = None
 
         if pred_a is not None:
             predictions.append(pred_a)
@@ -494,8 +564,6 @@ def run_evaluation(
             for k in metric_keys:
                 scores_a_map[k].append(sc_a[k])
 
-        # System B
-        pred_b = _predict_system_b(case, fixture, mode=mode, config=cfg)
         predictions.append(pred_b)
         sc_b, fail_b = _score_prediction(pred_b, gold)
         all_failures.extend(fail_b)
@@ -547,8 +615,14 @@ def run_evaluation(
     for cat in sorted(set(categories)):
         idxs = [i for i, c in enumerate(categories) if c == cat]
         b_acc = [int(scores_b_map["decision_accuracy"][i]) for i in idxs if scores_b_map["decision_accuracy"][i] is not None]
+        a_acc = (
+            [int(scores_a_map["decision_accuracy"][i]) for i in idxs if scores_a_map["decision_accuracy"][i] is not None]
+            if has_system_a
+            else []
+        )
         category_breakdown[cat] = {
             "n": len(idxs),
+            "a_decision_accuracy": float(sum(a_acc) / len(a_acc)) if (has_system_a and a_acc) else None,
             "b_decision_accuracy": float(sum(b_acc) / len(b_acc)) if b_acc else None,
         }
     metrics["by_category"] = category_breakdown
