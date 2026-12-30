@@ -1,8 +1,8 @@
 <div align="center">
 
-# AI A/B 实验诊断与统计方法仿真工具原型
+# AI A/B 实验诊断与统计方法仿真平台
 
-基于公开 ASOS 聚合检查点与蒙特卡洛方法仿真的实验诊断、误报控制、样本量规划与受控 LLM 问答双模门户
+基于 ASOS 聚合实验检查点与蒙特卡洛仿真的误报控制、样本量规划与受控 LLM 问答工作台
 
 [![Live Portal](https://img.shields.io/badge/Live%20Portal-GitHub%20Pages-222222?logo=githubpages&logoColor=white)](https://hajimider.github.io/ai-experiment-decision-copilot/)
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](pyproject.toml)
@@ -14,29 +14,17 @@
 [![Pytest](https://img.shields.io/badge/Pytest-18%20passed-059669?logo=pytest&logoColor=white)](tests/)
 [![Ruff](https://img.shields.io/badge/Ruff-All%20checks%20passed-2563EB?logo=ruff&logoColor=white)](pyproject.toml)
 
-[在线静态门户](https://hajimider.github.io/ai-experiment-decision-copilot/) · [实验治理备忘录](docs/business_review_memo.md) · [方法仿真报告](reports/experiment_method_tradeoff_report.md) · [评审队列样例](artifacts/experiment_review_queue_sample.csv) · [交互门户视图](#交互门户视图) · [系统架构与 API](#系统架构与-api) · [96 题在线 LLM 夹具配对评测](#96-题在线-llm-夹具配对评测) · [局限性声明](#局限性声明)
+[在线静态门户](https://hajimider.github.io/ai-experiment-decision-copilot/) · [实验治理与方法评审文档](docs/business_review_memo.md) · [方法仿真报告](reports/experiment_method_tradeoff_report.md) · [复核队列示例](artifacts/experiment_review_queue_sample.csv) · [交互门户视图](#交互门户视图) · [系统架构与 API](#系统架构与-api) · [96 题在线 LLM 夹具配对评测](#96-题在线-llm-夹具配对评测) · [局限性声明](#局限性声明)
 
 </div>
 
 ---
 
-个人专题研究｜公开 ASOS 78 组聚合实验数据 + 蒙特卡洛统计仿真｜离线实验诊断、误报控制与样本量规划工具原型（非用户级线上实验平台、不可执行 CUPED、198 项历史回放均须人工复核）
+## 项目概览
 
-> [!IMPORTANT]
-> **前置边界声明**：本项目**不声称**任何雇主/实习/校企/实验室背书，**不具备**线上用户级分流与 CUPED 协变量方差缩减能力，也不声称产生任何线上产品指标提升；全部 198 项 ASOS 历史回放（其中 mSPRT 为样本方差代入近似且原始停止规则不可事后核实）统一标记 `review_only = true`，仅供历史复核与方法研究。
+本项目构建了一套覆盖**固定周期与序贯检验诊断、蒙特卡洛方法仿真、历史实验回放与受控 LLM 问答**的离线 A/B 实验分析工作台。引擎针对反复偷看、过离散方差误设、SRM 分流失衡与多重检验等典型风险开展压测，并对 ASOS `78` 组实验（`198` 项历史回放计划）执行全量 `review_only` 门禁复核；底层通过 PostgreSQL 18 `LAG` 视图防止未来数据泄露，上层提供 Apache ECharts 双模交互门户与 `96` 题在线 LLM 夹具配对评测链路，确保每条决策结论可追溯至确定性统计工具输出。
 
-## 实验痛点、指标口径与治理结论
-
-### 业务痛点与指标定义（面向 PM / 实验 DS）
-
-1. **反复偷看导致假阳性暴涨**：固定周期检验（Welch）若中途多次查看且不调整边界，原假设下经验一类错误率会从 `0.0490` 飙升至 `0.1610–0.2410`，直接把噪声误判为收益。
-2. **SRM 流量失衡与多重检验放大误放量**：存在分流异常（`52/48`、`55/45` 叠加选择偏倚）或多指标挑最小原始 `p` 值时，未设门禁的一类错误率/FWER 可分别飙至 `0.4680–0.9550` 与 `0.2230–0.4150`。
-3. **聚合快照缺字段无法自动判赢**：ASOS 仅提供累计均值、方差与样本量，缺乏用户级明细与预注册停止规则，因此系统强制保留“证据不足 / 人工复核”（`198/198` 标记 `review_only = true`），避免硬推全。
-
-- **北极星指标（当前无真实产品回传）**：线上实验放量后真实业务指标净增量、错误推全率（False Launch Rate）。
-- **技术代理指标（已离线量化）**：经验一类错误率（目标 `alpha <= 0.05`）、检验功效（`1 - beta`）、平均查看次数、SRM 拦截率、`review_only` 强制人工复核覆盖率。
-
-### 固定周期 vs 序贯方法仿真权衡与 4 类失效边界
+## 固定周期 vs 序贯方法仿真与失效边界
 
 直接调用本仓库统计引擎运行确定性蒙特卡洛仿真（`seed=202604`、`n_sims=1000`、`N_total=10,000`、基线方差 `0.16`、`alpha=0.05`、`alpha_srm=0.001`），完整结果见 [`reports/experiment_method_tradeoff_report.md`](reports/experiment_method_tradeoff_report.md) 与 [`artifacts/method_simulation_sensitivity.csv`](artifacts/method_simulation_sensitivity.csv)：
 
@@ -53,15 +41,15 @@
 | **失效 4：多重检验** | 未校正 vs BH-FDR vs Holm（5 指标） | 5 指标 | **`0.2230`** vs `0.0520` vs `0.0510` | `0.8820 / 0.7000 / 0.6930`* | *功效对应 `delta=0.025` |
 | **失效 4：多重检验** | 未校正 vs BH-FDR vs Holm（10 指标） | 10 指标 | **`0.4150`** vs `0.0520` vs `0.0500` | — | 校正后收回到 `0.05` 附近 |
 
-### ASOS `198/198` `review_only` 拆解、方法分歧与评审队列交付
+## ASOS 198 项回放拆解与方法分歧
 
 基于公开 ASOS 数据集（`78` 组实验、`24,153` 行检查点、`99` 去重实验臂、`SRM_PASS=87 / SRM_FAIL=12`、`198` 项冻结回放计划：`NO_GO=165 / BLOCK=24 / GO=9`）：
 
 - **`review_only = true` 覆盖率 `198/198`（`100.0%`）**：驱动因素包括 `inconclusive_underpowered_and_approx_msprt`（72，36.4%）、`inconclusive_underpowered_or_null`（68，34.3%）、`srm_fail_blocking`（24，12.1%）、`harm_detected_retrospective_review`（14，7.1%）、`stat_sig_below_business_mde`（11，5.6%）、`retrospective_stopping_unverifiable_and_approx_msprt`（5，2.5%）、`retrospective_stopping_unverifiable`（4，2.0%）。
-- **`99` 臂中有 `7` 臂存在固定周期与近似 mSPRT 分歧**：`fixed=NO_GO/HARM vs msprt=NO_GO/INSUFFICIENT_EVIDENCE`（5 臂）、`fixed=NO_GO/INSUFFICIENT_EVIDENCE vs msprt=GO/PRIMARY_PASS`（1 臂）、`fixed=NO_GO/INSUFFICIENT_EVIDENCE vs msprt=NO_GO/HARM`（1 臂），证明“不足以判定”必须显性保留而不能强行判赢。
-- **下游交付物直达**：
-  - [`docs/business_review_memo.md`](docs/business_review_memo.md)：PM/DS 需求预注册模板、方法选择 Memo、数据缺口表、灰度放量与异常停止回滚设计稿（明确标注“设计方案，未真实上线”）。
-  - [`artifacts/experiment_review_queue_sample.csv`](artifacts/experiment_review_queue_sample.csv)：**`72` 行优先评审队列**（`P1_SRM_BLOCK=24`、`P2_GO_REVIEW=9`、`P3_HARM_REVIEW=14`、`P4_BELOW_MDE=11`、`P5_INCONCLUSIVE_AUDIT=14`），附 `primary_caveat`、`recommended_pm_action` 与 4 个待签核回传字段（`pm_owner_decision`、`stopping_rule_verified_flag`、`ship_approved_flag`、`review_notes`）。
+- **`99` 臂中有 `7` 臂存在固定周期与近似 mSPRT 分歧**：`fixed=NO_GO/HARM vs msprt=NO_GO/INSUFFICIENT_EVIDENCE`（5 臂）、`fixed=NO_GO/INSUFFICIENT_EVIDENCE vs msprt=GO/PRIMARY_PASS`（1 臂）、`fixed=NO_GO/INSUFFICIENT_EVIDENCE vs msprt=NO_GO/HARM`（1 臂），表明在证据边界附近需要显性保留“不足以判定”而非强行判赢。
+- **配套产物**：
+  - [`docs/business_review_memo.md`](docs/business_review_memo.md)：实验治理与方法评审文档（含预注册模板、方法选择 Memo、数据缺口梳理及灰度放量与异常回滚设计）。
+  - [`artifacts/experiment_review_queue_sample.csv`](artifacts/experiment_review_queue_sample.csv)：实验复核队列示例（`72` 行，含签核状态跟踪列：`pm_owner_decision`、`stopping_rule_verified_flag`、`ship_approved_flag`、`review_notes`），按 `P1_SRM_BLOCK=24`、`P2_GO_REVIEW=9`、`P3_HARM_REVIEW=14`、`P4_BELOW_MDE=11`、`P5_INCONCLUSIVE_AUDIT=14` 分级并附 `primary_caveat` 与 `recommended_pm_action`。
   - [`artifacts/method_simulation_sensitivity.csv`](artifacts/method_simulation_sensitivity.csv)：31 组仿真场景原始明细 CSV。
   - [`reports/experiment_method_tradeoff_report.md`](reports/experiment_method_tradeoff_report.md)：完整方法权衡与失效边界报告。
 
@@ -77,14 +65,14 @@
 | 回放建议动作分布（198 计划） | GO 9 / NO_GO 165 / BLOCK 24 | `fixed_welch`：GO 4 / NO_GO 83 / BLOCK 12；`msprt`：GO 5 / NO_GO 82 / BLOCK 12 |
 | 回放原因码分布（198 计划） | 4 类原因码 | `INSUFFICIENT_EVIDENCE` 151 / `SRM_FAIL` 24 / `HARM` 14 / `PRIMARY_PASS` 9 |
 | 96 题在线 LLM 夹具对照（`online_96_v1`） | 决策准确率 A `91.67%` (88/96) → B `98.96%` (95/96) | Δ `+7.29 pp`（Bootstrap 95% CI `[+2.08, +12.50] pp`，精确 McNemar **`p = 0.0391`**）；金标必填数值容差通过率 A `35.87%` (33/92) → B `98.91%` (91/92)（Δ `+63.04 pp`，**`p = 1.06e-16`**）；4 题前置拦截/澄清免核验，`case_095` 因漏报 `/srm_p` 被拒 |
-| 门户产物与自动化检查 | 单文件 747.1 KB | `ruff check .` 通过，`pytest -q` 18 passed（基线） |
+| 门户产物与自动化检查 | 单文件 747.1 KB | `ruff check .` 通过，`pytest -q` 18 passed（基线，当前仓库共收集 22 项测试） |
 
 ## 交互门户视图
 
 在线静态演示直达：[**https://hajimider.github.io/ai-experiment-decision-copilot/**](https://hajimider.github.io/ai-experiment-decision-copilot/)
 
 <p align="center">
-  <img src="docs/portal_overview.png" alt="AI A/B 实验诊断与统计方法仿真工具原型门户总览：78 组实验、24,153 行检查点、198 项冻结历史回放计划分布与 99 去重实验臂 SRM 审计" width="100%" />
+  <img src="docs/portal_overview.png" alt="AI A/B 实验诊断与统计方法仿真平台门户总览：78 组实验、24,153 行检查点、198 项冻结历史回放计划分布与 99 去重实验臂 SRM 审计" width="100%" />
 </p>
 
 门户以 `#F8FAFC` 浅色画布搭配顶部固定导航栏呈现，加载时探测同源 `GET /healthz`（超时 1,500 ms），连接本机服务时切换至实时计算模式，离线打开时回退到内联快照。首屏汇总 78 组实验 / 24,153 行严格 `LAG` 检查点 / 99 去重实验臂（SRM `PASS 87 / FAIL 12`）与 198 项冻结历史回放计划（`GO 9 / NO_GO 165 / BLOCK 24`）；左侧对照 `fixed_welch`（4 / 83 / 12）与 `msprt`（5 / 82 / 12）裁决及 4 类原因码，右侧 SRM 散点图支持全量 `0%–100%` 与聚焦 `48%–52%` 切换，并标注 3 个偏离最大的离群臂 `54a85a/v0 (2.99%)`、`81761c/v2 (88.67%)` 与 `eeefa3/v3 (66.64%)`。
@@ -242,11 +230,12 @@ ai-experiment-decision-copilot/
 
 ## 局限性声明
 
-- **原型定位**：个人专题研究原型，无线上随机分流、真实指标埋点回传、灰度自动回滚或生产级 SLA。
-- **聚合快照限制（不可执行 CUPED）**：ASOS 数据集仅含累计均值、方差与样本量，无用户级明细与协变量，无法执行异常值截尾、聚类稳健标准误、异质性分群或 CUPED。
-- **近似 mSPRT 与人工复核**：198 项历史回放中的 mSPRT 均为样本方差代入近似且原始停止规则不可事后核实，全部标记 `review_only = true`。
-- **离线夹具评测与单模型范围**：`online_96_v1` 仅为单模型家族（`deepseek-v4.1-flash-1214`）在固定夹具题集上的系统配对（含 4 题前置免核验、`case_033` 超时与 `case_095` 核验失败），且 `eval/cases.jsonl` 存在具描述性 ID 词面线索，运行留痕仅基于本地保存的评测产物。
-- **大样本 SRM 灵敏度**：千万级样本量下极小比例偏离也会令卡方显著（`[48%, 52%]` 内仍有 8 个 `SRM_FAIL` 臂），排查需结合 `p_value` 与绝对偏离量。
+- **数据来源与项目定位**：基于公开 ASOS 聚合检查点数据与蒙特卡洛统计仿真构建的离线研究与工程平台，不涉及任何雇主、实习、校企或实验室背书，不接入线上随机分流或真实业务埋点回传，也不声称产生真实线上产品指标提升。
+- **聚合快照限制（不可执行 CUPED）**：ASOS 数据集仅含累计均值、方差与样本量，无用户级明细与协变量，无法执行 CUPED 协变量方差缩减、异常值截尾、聚类稳健标准误或异质性分群。
+- **近似 mSPRT 与人工复核**：全部 `198` 项历史回放中的 mSPRT 均为样本方差代入近似且原始停止规则不可事后核实，因此统一标记 `review_only = true`，仅供历史复核与方法研究。
+- **96 题夹具评测边界**：`online_96_v1` 为单模型家族（`deepseek-v4.1-flash-1214`）在固定夹具题集上的系统配对（含 `4` 题前置免核验、`case_033` 超时与 `case_095` 核验失败）；`eval/cases.jsonl` 存在具描述性的 ID 词面线索，且运行留痕仅基于仓库内保存的评测产物（不含独立供应商侧日志），不代表真实产品指标提升。
+- **灰度放量与回滚设计**：[`docs/business_review_memo.md`](docs/business_review_memo.md) 中的灰度放量与异常停止回滚策略属上线规划设计方案，当前无真实线上灰度与自动回滚链路。
+- **大样本 SRM 灵敏度**：千万级样本量下极小比例偏离也会令卡方显著（`[48%, 52%]` 内仍有 `8` 个 `SRM_FAIL` 臂），排查需结合 `p_value` 与绝对偏离量。
 - **静态门户图表库外链**：[`portal/index.html`](portal/index.html) 内联全部快照数据，但引用 Apache ECharts 5.5.1 CDN。
 
 ## 参考与数据来源
